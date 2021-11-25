@@ -1,0 +1,26 @@
+package main
+
+import (
+	"context"
+	"os"
+
+	"gitlab.hobot.cc/aidi/slardar/conf"
+	"gitlab.hobot.cc/aidi/slardar/log"
+)
+
+/*
+Step1: 服务部署配置：增加APP_NAME环境变量，值为微服务的名称；增加AITC_MODE环境变量，值为服务部署的环境，可选值包括dev/test/pre/prod/saas-test/saas-prod
+Step2: 使用conf.Init()来初始化服务配置
+Step3: 使用log.Init()来初始化日志接口
+Step4: 使用log.Get(ctx).Debug/Info等来打印各个级别的日志
+*/
+
+func main() {
+	// 模拟设置环境变量
+	os.Setenv("APP_NAME", "test_app")
+	os.Setenv("AITC_MODE", "dev")
+	conf.Init()
+	log.Init()
+	log.Get(context.TODO()).Debug("this is a debug message")
+	log.Get(context.TODO()).Info("this is a info message")
+}
