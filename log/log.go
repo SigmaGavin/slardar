@@ -11,7 +11,7 @@ import (
 	"context"
 	"sync"
 
-	"gitlab.hobot.cc/ptd/ap/aidi/slardar/conf"
+	"gitlab.hobot.cc/aidi/slardar/conf"
 
 	"github.com/sirupsen/logrus"
 )

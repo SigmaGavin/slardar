@@ -1,4 +1,4 @@
-module gitlab.hobot.cc/ptd/ap/aidi/slardar
+module gitlab.hobot.cc/aidi/slardar
 
 go 1.16
 
