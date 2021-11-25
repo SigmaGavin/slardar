@@ -41,10 +41,8 @@ var runModeMap = map[string]runMode{
 }
 
 var (
-	// HostName 服务的主机名称，在K8S中为Pod的名称
-	HostName string
-	// AppName 服务的名称，全PDT唯一,对应环境变量APP_NAME
-	AppName string
+	// ServiceName 服务的名称，全PDT唯一,对应环境变量APP_NAME
+	ServiceName string
 	// RunMode 服务的运行环境，包括本地、开发、测试、预生产、生产环境, 同时区别是否为公有云环境，对应环境变量AITC_MODE
 	RunMode runMode
 )
@@ -60,9 +58,8 @@ func Init() {
 }
 
 func getDefaultConfFromEnv() {
-	HostName, _ = os.Hostname()
-	AppName = os.Getenv(EnvAppName)
-	if AppName == "" {
+	ServiceName = os.Getenv(EnvAppName)
+	if ServiceName == "" {
 		log.Fatal("empty app name")
 	}
 	runEnv := os.Getenv(EnvRunMode)

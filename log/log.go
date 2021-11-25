@@ -32,7 +32,7 @@ var once = &sync.Once{}
 func Init() {
 	once.Do(func() {
 		logger = logrus.New()
-		if conf.RunMode == conf.LocalMode || conf.RunMode == conf.DevModel {
+		if conf.RunMode == conf.LocalMode || conf.RunMode == conf.DevModel || conf.RunMode == conf.TestModel {
 			logger.SetLevel(logrus.DebugLevel)
 		} else {
 			logger.SetLevel(logrus.InfoLevel)
@@ -44,12 +44,26 @@ func Init() {
 // Get 获取日志实例并打印
 func Get(ctx context.Context) Entry {
 	entry := logger.WithFields(logrus.Fields{
-		"env":         conf.RunMode,
-		"app_id":      conf.AppName,
-		"instance_id": conf.HostName,
+		"env":        conf.RunMode,
+		"service_id": conf.ServiceName,
 		//"trace_id":    ctxkit.GetTraceID(ctx),
 		//"client_ip":   ctxkit.GetAccessIP(ctx),
-		//"go_id":       ctxkit.GetGoroutineID(ctx),
+		//"thread_id":       ctxkit.GetGoroutineID(ctx),
+		//"uid":         ctxkit.GetUID(ctx),
+		//"ouid":        ctxkit.GetOUID(ctx),
+	})
+	return entry
+}
+
+// GetAudit 获取审计日志实例并打印
+func GetAudit(ctx context.Context) Entry {
+	entry := logger.WithFields(logrus.Fields{
+		"is_audit":   true,
+		"env":        conf.RunMode,
+		"service_id": conf.ServiceName,
+		//"trace_id":    ctxkit.GetTraceID(ctx),
+		//"client_ip":   ctxkit.GetAccessIP(ctx),
+		//"thread_id":       ctxkit.GetGoroutineID(ctx),
 		//"uid":         ctxkit.GetUID(ctx),
 		//"ouid":        ctxkit.GetOUID(ctx),
 	})

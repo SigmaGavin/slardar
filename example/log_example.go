@@ -21,6 +21,9 @@ func main() {
 	os.Setenv("AITC_MODE", "dev")
 	conf.Init()
 	log.Init()
+	// 打印普通日志
 	log.Get(context.TODO()).Debug("this is a debug message")
-	log.Get(context.TODO()).Info("this is a info message")
+	log.Get(context.TODO()).Debugf("this is a %s message", "debug")
+	// 打印审计日志
+	log.GetAudit(context.TODO()).Debug("this is a audit log")
 }
