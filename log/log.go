@@ -11,7 +11,7 @@ import (
 	"context"
 	"sync"
 
-	"gitlab.hobot.cc/aidi/slardar/conf"
+	"gitlab.hobot.cc/aidi/slardar/env"
 
 	"github.com/sirupsen/logrus"
 )
@@ -32,7 +32,7 @@ var once = &sync.Once{}
 func Init() {
 	once.Do(func() {
 		logger = logrus.New()
-		if conf.RunMode == conf.LocalMode || conf.RunMode == conf.DevModel || conf.RunMode == conf.TestModel {
+		if env.ServiceMode == env.LocalMode || env.ServiceMode == env.DevMode || env.ServiceMode == env.TestMode {
 			logger.SetLevel(logrus.DebugLevel)
 		} else {
 			logger.SetLevel(logrus.InfoLevel)
@@ -44,8 +44,8 @@ func Init() {
 // Get 获取日志实例并打印
 func Get(ctx context.Context) Entry {
 	entry := logger.WithFields(logrus.Fields{
-		"env":        conf.RunMode,
-		"service_id": conf.ServiceName,
+		"env":        env.ServiceMode,
+		"service_id": env.ServiceName,
 		//"trace_id":    ctxkit.GetTraceID(ctx),
 		//"client_ip":   ctxkit.GetAccessIP(ctx),
 		//"thread_id":       ctxkit.GetGoroutineID(ctx),
@@ -59,8 +59,8 @@ func Get(ctx context.Context) Entry {
 func GetAudit(ctx context.Context) Entry {
 	entry := logger.WithFields(logrus.Fields{
 		"is_audit":   true,
-		"env":        conf.RunMode,
-		"service_id": conf.ServiceName,
+		"env":        env.ServiceMode,
+		"service_id": env.ServiceName,
 		//"trace_id":    ctxkit.GetTraceID(ctx),
 		//"client_ip":   ctxkit.GetAccessIP(ctx),
 		//"thread_id":       ctxkit.GetGoroutineID(ctx),

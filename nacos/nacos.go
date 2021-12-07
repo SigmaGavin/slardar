@@ -1,0 +1,165 @@
+package nacos
+
+import (
+	"io/ioutil"
+	"log"
+	"path"
+
+	"gopkg.in/yaml.v2"
+
+	"github.com/spf13/viper"
+
+	"github.com/nacos-group/nacos-sdk-go/clients"
+	"github.com/nacos-group/nacos-sdk-go/vo"
+
+	"github.com/nacos-group/nacos-sdk-go/common/constant"
+	"gitlab.hobot.cc/aidi/slardar/env"
+)
+
+var (
+	DevSC = constant.ServerConfig{
+		Scheme:      "http",
+		ContextPath: "/nacos",
+		IpAddr:      "nacos.aidi-dev.hobot.cc",
+		Port:        80,
+	}
+	TestSC = constant.ServerConfig{
+		Scheme:      "http",
+		ContextPath: "/nacos",
+		IpAddr:      "nacos.aidi-test.hobot.cc",
+		Port:        80,
+	}
+	PreSC = constant.ServerConfig{
+		Scheme:      "http",
+		ContextPath: "/nacos",
+		IpAddr:      "nacos.aidi.hobot.cc",
+		Port:        80,
+	}
+	ProdSC = constant.ServerConfig{
+		Scheme:      "http",
+		ContextPath: "/nacos",
+		IpAddr:      "nacos.aidi.hobot.cc",
+		Port:        80,
+	}
+	SaasTestSC = constant.ServerConfig{
+		Scheme:      "https",
+		ContextPath: "/nacos",
+		IpAddr:      "nacos.aidi-test.horizon.ai",
+		Port:        443,
+	}
+	SaasProdSC = constant.ServerConfig{
+		Scheme:      "https",
+		ContextPath: "/nacos",
+		IpAddr:      "nacos.aidi.horizon.ai",
+		Port:        443,
+	}
+	SCMap = map[env.RunMode]constant.ServerConfig{
+		env.DevMode:      DevSC,
+		env.TestMode:     TestSC,
+		env.PreMode:      PreSC,
+		env.ProdMode:     ProdSC,
+		env.SaasTestMode: SaasTestSC,
+		env.SaasProdMode: SaasProdSC,
+	}
+)
+
+var v *viper.Viper
+
+// Init 初始化服务配置，从nacos中读取配置并反序列化到配置对象中
+// namespace、group和dataID分别为nacos中配置所在的命名空间、组和配置集唯一标识
+// fileName为从nacos同步到本地的配置文件名称，不包含文件后缀，只支持yaml格式
+// conf为自定义的配置对象的指针
+func Init(namespace, group, dataID string, fileName string, conf interface{}) {
+	if env.ServiceMode == env.LocalMode {
+		return
+	}
+
+	// 拉取nacos远程配置
+	cc := &constant.ClientConfig{
+		NamespaceId:         namespace,
+		AppName:             env.EnvAppName,
+		NotLoadCacheAtStart: true,
+		LogLevel:            "error",
+	}
+	sc, ok := SCMap[env.ServiceMode]
+	if !ok {
+		log.Fatal("get nacos service config error")
+	}
+	cli, err := clients.NewConfigClient(vo.NacosClientParam{
+		ClientConfig:  cc,
+		ServerConfigs: []constant.ServerConfig{sc},
+	})
+	if err != nil {
+		log.Fatal("get nacos config client error: " + err.Error())
+	}
+	content, err := cli.GetConfig(vo.ConfigParam{
+		DataId: dataID,
+		Group:  group,
+	})
+	if err != nil {
+		log.Fatal("get nacos config error: " + err.Error())
+	}
+
+	// 同步到本地配置文件，并使用viper开启file watch
+	err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+".yaml"), []byte(content), 0644)
+	if err != nil {
+		log.Fatal("write config file error: " + err.Error())
+	}
+	v = viper.New()
+	v.SetConfigName(fileName)
+	v.SetConfigType("yaml")
+	v.AddConfigPath(env.ConfPath)
+	if err = v.ReadInConfig(); err != nil {
+		log.Fatal("viper read config error: " + err.Error())
+	}
+	v.AutomaticEnv()
+	v.WatchConfig()
+
+	// 将配置文件内容反序列化到配置对象中
+	if conf != nil {
+		err = yaml.Unmarshal([]byte(content), conf)
+		if err != nil {
+			log.Fatal("yaml unmarshall error: " + err.Error())
+		}
+	}
+
+	// 开启本地与nacos的自动同步
+	go func() {
+		err = cli.ListenConfig(vo.ConfigParam{
+			DataId: dataID,
+			Group:  group,
+
+			OnChange: func(namespace, group, dataId, data string) {
+				defer func() {
+					if r := recover(); r != nil {
+						log.Printf("nacos on change panic: %v", r)
+					}
+				}()
+
+				if data == "" {
+					log.Print("nacos on change is empty")
+					return
+				}
+
+				err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+".yaml"), []byte(data), 0644)
+				if err != nil {
+					log.Fatal("write config file error: " + err.Error())
+				}
+				if conf != nil {
+					err = yaml.Unmarshal([]byte(data), conf)
+					if err != nil {
+						log.Fatal("yaml unmarshall error: " + err.Error())
+					}
+				}
+			},
+		})
+		if err != nil {
+			log.Fatal("nacos listen config error: " + err.Error())
+		}
+	}()
+	return
+}
+
+func Get(key string) interface{} {
+	return v.Get(key)
+}
