@@ -1,9 +1,8 @@
 package main
 
 import (
-	"fmt"
 	"os"
-	"time"
+	"testing"
 
 	"gitlab.hobot.cc/aidi/slardar/nacos"
 
@@ -29,19 +28,19 @@ type AppConf struct {
 
 var conf AppConf
 
-func main() {
+func Test_Nacos(t *testing.T) {
 	// 模拟设置环境变量
 	os.Setenv("APP_NAME", "test_app")
 	os.Setenv("AITC_MODE", "dev")
 	os.Setenv("CONF_PATH", "./")
 	env.Init()
 	nacos.Init("test", "DEFAULT_GROUP", "test", "config", &conf)
-	for {
-		fmt.Println(conf)
-
-		fmt.Println(nacos.Get("name"))
-		fmt.Println(nacos.Get("sec.dary"))
-
-		time.Sleep(time.Second * 5)
-	}
+	//for {
+	//	fmt.Println(conf)
+	//
+	//	fmt.Println(nacos.Get("name"))
+	//	fmt.Println(nacos.Get("sec.dary"))
+	//
+	//	time.Sleep(time.Second * 5)
+	//}
 }

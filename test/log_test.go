@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"os"
+	"testing"
 
 	"gitlab.hobot.cc/aidi/slardar/env"
 	"gitlab.hobot.cc/aidi/slardar/log"
@@ -16,7 +17,7 @@ Step3: 使用log.Init()来初始化日志接口
 Step4: 使用log.Get(ctx).Debug/Info等来打印各个级别的日志
 */
 
-func main() {
+func Test_Log(t *testing.T) {
 	// 模拟设置环境变量
 	os.Setenv("APP_NAME", "test_app")
 	os.Setenv("AITC_MODE", "dev")

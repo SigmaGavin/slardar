@@ -3,12 +3,13 @@ package main
 import (
 	"context"
 	"os"
+	"testing"
 
-	"gitlab.hobot.cc/aidi/slardar/middleware"
-
-	"github.com/gin-gonic/gin"
+	"github.com/astaxie/beego"
+	bctx "github.com/astaxie/beego/context"
 	"gitlab.hobot.cc/aidi/slardar/env"
 	"gitlab.hobot.cc/aidi/slardar/log"
+	"gitlab.hobot.cc/aidi/slardar/middleware"
 )
 
 /*
@@ -20,23 +21,21 @@ Step3: 使用middleware.GinTrace()中间件，自动获取本次请求中的Trac
 Step4: 使用log打印日志时，自动打印TraceID信息
 */
 
-func main() {
+func Test_Middleware_Beego(t *testing.T) {
 	os.Setenv("APP_NAME", "test_app")
 	os.Setenv("AITC_MODE", "dev")
 	ctx := context.Background()
 	env.Init()
 	log.Init()
 
-	router := gin.New()
+	beego.InsertFilter("/", beego.BeforeRouter, middleware.BeegoTrace)
 
-	router.Use(middleware.GinTrace())
-
-	router.Any("/", func(c *gin.Context) {
-		log.Get(c.Request.Context()).Info("get request")
+	beego.Any("/", func(ctx *bctx.Context) {
+		log.Get(ctx.Request.Context()).Info("get request")
 	})
 
-	addr := "localhost:8081"
+	addr := "localhost:8082"
 	log.Get(ctx).Info("Server Running on: " + addr)
-	err := router.Run(addr)
-	log.Get(ctx).Infof("Server Exit, Error: %+v", err)
+	// beego.Run(addr)
+	log.Get(ctx).Infof("Server Exit")
 }
