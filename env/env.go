@@ -1,7 +1,7 @@
 /*
 Package env 提供AIDI PDT后端服务的基础配置
 
-包括服务的名称、运行环境、加载的配置文件路径
+包括服务的名称、运行环境、加载的配置文件路径、JAEGER配置
 
 */
 package env
@@ -9,6 +9,7 @@ package env
 import (
 	"log"
 	"os"
+	"strconv"
 	"sync"
 )
 
@@ -24,9 +25,11 @@ const (
 	SaasTestMode                // 公有云测试环境
 	SaasProdMode                // 公有云线上环境
 
-	EnvAppName  = "APP_NAME"
-	EnvRunMode  = "AITC_MODE"
-	EnvConfPath = "CONF_PATH"
+	EnvAppName      = "APP_NAME"
+	EnvRunMode      = "AITC_MODE"
+	EnvConfPath     = "CONF_PATH"
+	EnvTraceAgent   = "JAEGER_TRACE_AGENT"
+	EnvTraceSampler = "JAEGER_TRACE_SAMPLER"
 )
 
 var runModeMap = map[string]RunMode{
@@ -48,6 +51,10 @@ var (
 	ServiceMode RunMode
 	// ConfPath 服务的配置文件存放路径
 	ConfPath string
+	// JaegerTraceAgent JAEGER服务地址
+	JaegerTraceAgent string
+	// JaegerTraceSampler JAEGER采样频率
+	JaegerTraceSampler float64
 )
 
 var once = &sync.Once{}
@@ -81,5 +88,13 @@ func getDefaultConfFromEnv() {
 			log.Fatal("conf path is empty")
 		}
 		ConfPath = confPath
+	}
+	JaegerTraceAgent = os.Getenv("JAEGER_TRACE_AGENT")
+	JaegerTraceSampler = 0.0
+	if sampler := os.Getenv("JAEGER_TRACE_SAMPLER"); sampler != "" {
+		samplerVal, err := strconv.ParseFloat(sampler, 64)
+		if err == nil {
+			JaegerTraceSampler = samplerVal
+		}
 	}
 }

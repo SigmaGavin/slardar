@@ -1,0 +1,115 @@
+/*
+Package middleware 提供AIDI PDT后端服务请求中间件功能，包括链路追踪，支持gin和beego框架
+
+链路追踪功能包括在收到HTTP请求时自动获取或者初始化TraceID并写入到context中，发起HTTP请求时自动将TraceID信息写入到HTTP中
+
+*/
+package middleware
+
+import (
+	"context"
+	"io"
+	"net/http"
+	"os"
+
+	bctx "github.com/astaxie/beego/context"
+	"github.com/gin-gonic/gin"
+	"github.com/opentracing/opentracing-go"
+	"github.com/opentracing/opentracing-go/ext"
+	"github.com/uber/jaeger-client-go"
+	"github.com/uber/jaeger-client-go/zipkin"
+	"gitlab.hobot.cc/aidi/slardar/env"
+)
+
+const StartedSpanOPName = "StartHTTPRequest"
+
+var traceCloser io.Closer
+
+func init() {
+	var reporter jaeger.Reporter
+	agent := os.Getenv(env.JaegerTraceAgent)
+	if agent == "" {
+		reporter = jaeger.NewNullReporter()
+	} else {
+		// Jaeger tracer can be initialized with transport that will
+		// report middleware Spans to a Zipkin backend
+		transport, _ := jaeger.NewUDPTransport(agent, 0)
+		reporter = jaeger.NewRemoteReporter(transport)
+	}
+	sampler, _ := jaeger.NewProbabilisticSampler(env.JaegerTraceSampler)
+
+	// 支持 zipkin B3 http header
+	propagator := zipkin.NewZipkinB3HTTPHeaderPropagator()
+	tracer, c := jaeger.NewTracer(
+		env.ServiceName,
+		sampler,
+		reporter,
+		jaeger.TracerOptions.Injector(opentracing.HTTPHeaders, propagator),
+		jaeger.TracerOptions.Extractor(opentracing.HTTPHeaders, propagator),
+		jaeger.TracerOptions.ZipkinSharedRPCSpan(true),
+	)
+	traceCloser = c
+
+	// 设置全局Tracer
+	opentracing.SetGlobalTracer(tracer)
+}
+
+// GinTrace gin中间件，用于后台服务的链路追踪
+func GinTrace() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var span opentracing.Span
+		c.Request, span = startSpan(c.Request)
+		defer span.Finish()
+		c.Request = setTraceID(c.Request, c.Writer)
+		c.Next()
+	}
+}
+
+// BeegoTrace beego中间件过滤器，用于后台服务的链路追踪
+var BeegoTrace = func(c *bctx.Context) {
+	var span opentracing.Span
+	c.Request, span = startSpan(c.Request)
+	defer span.Finish()
+
+	c.Request = setTraceID(c.Request, c.ResponseWriter)
+}
+
+func startSpan(req *http.Request) (spanReq *http.Request, span opentracing.Span) {
+	ctx := req.Context()
+
+	tracer := opentracing.GlobalTracer()
+	carrier := opentracing.HTTPHeadersCarrier(req.Header)
+	// 获取或者初始化trace id
+	if spanCtx, err := tracer.Extract(opentracing.HTTPHeaders, carrier); err == nil {
+		span = opentracing.StartSpan(StartedSpanOPName, opentracing.ChildOf(spanCtx))
+		ctx = opentracing.ContextWithSpan(ctx, span)
+	} else {
+		span, ctx = opentracing.StartSpanFromContext(ctx, StartedSpanOPName)
+	}
+	span.SetTag(string(ext.HTTPUrl), req.URL.Path)
+
+	spanReq = req.WithContext(ctx)
+	return
+}
+
+func setTraceID(req *http.Request, resp http.ResponseWriter) *http.Request {
+	ctx := req.Context()
+	traceID := getTraceID(ctx)
+	ctx = context.WithValue(ctx, TraceIDKey, traceID)
+	if traceID != "" {
+		resp.Header().Set("X-Trace-ID", traceID)
+	}
+	return req.WithContext(ctx)
+}
+
+func getTraceID(ctx context.Context) string {
+	span := opentracing.SpanFromContext(ctx)
+	if span == nil {
+		return ""
+	}
+	sc, ok := span.Context().(jaeger.SpanContext)
+	if !ok {
+		return ""
+	}
+	return sc.TraceID().String()
+}

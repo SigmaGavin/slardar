@@ -11,9 +11,11 @@ import (
 	"context"
 	"sync"
 
-	"gitlab.hobot.cc/aidi/slardar/env"
+	"gitlab.hobot.cc/aidi/slardar/middleware"
 
+	"github.com/petermattis/goid"
 	"github.com/sirupsen/logrus"
+	"gitlab.hobot.cc/aidi/slardar/env"
 )
 
 // Entry 单个日志实例
@@ -46,11 +48,13 @@ func Get(ctx context.Context) Entry {
 	entry := logger.WithFields(logrus.Fields{
 		"env":        env.ServiceMode,
 		"service_id": env.ServiceName,
-		//"trace_id":    ctxkit.GetTraceID(ctx),
-		//"client_ip":   ctxkit.GetAccessIP(ctx),
-		//"thread_id":       ctxkit.GetGoroutineID(ctx),
-		//"uid":         ctxkit.GetUID(ctx),
-		//"ouid":        ctxkit.GetOUID(ctx),
+		"trace_id":   middleware.GetTraceID(ctx),
+		"client_ip":  middleware.GetAccessIP(ctx),
+		"thread_id":  goid.Get(),
+		"uid":        middleware.GetAccessUID(ctx),
+		"uname":      middleware.GetAccessUName(ctx),
+		"ouid":       middleware.GetAccessOUID(ctx),
+		"ouname":     middleware.GetAccessOUName(ctx),
 	})
 	return entry
 }
@@ -61,11 +65,13 @@ func GetAudit(ctx context.Context) Entry {
 		"is_audit":   true,
 		"env":        env.ServiceMode,
 		"service_id": env.ServiceName,
-		//"trace_id":    ctxkit.GetTraceID(ctx),
-		//"client_ip":   ctxkit.GetAccessIP(ctx),
-		//"thread_id":       ctxkit.GetGoroutineID(ctx),
-		//"uid":         ctxkit.GetUID(ctx),
-		//"ouid":        ctxkit.GetOUID(ctx),
+		"trace_id":   middleware.GetTraceID(ctx),
+		"client_ip":  middleware.GetAccessIP(ctx),
+		"thread_id":  goid.Get(),
+		"uid":        middleware.GetAccessUID(ctx),
+		"uname":      middleware.GetAccessUName(ctx),
+		"ouid":       middleware.GetAccessOUID(ctx),
+		"ouname":     middleware.GetAccessOUName(ctx),
 	})
 	return entry
 }

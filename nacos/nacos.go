@@ -1,3 +1,9 @@
+/*
+Package nacos 提供AIDI PDT后端服务的统一配置
+
+包括从nacos配置中心拉取服务配置、服务配置变更后的自动更新
+
+*/
 package nacos
 
 import (
@@ -5,15 +11,12 @@ import (
 	"log"
 	"path"
 
-	"gopkg.in/yaml.v2"
-
-	"github.com/spf13/viper"
-
 	"github.com/nacos-group/nacos-sdk-go/clients"
-	"github.com/nacos-group/nacos-sdk-go/vo"
-
 	"github.com/nacos-group/nacos-sdk-go/common/constant"
+	"github.com/nacos-group/nacos-sdk-go/vo"
+	"github.com/spf13/viper"
 	"gitlab.hobot.cc/aidi/slardar/env"
+	"gopkg.in/yaml.v2"
 )
 
 var (

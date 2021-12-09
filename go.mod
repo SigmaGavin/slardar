@@ -3,8 +3,15 @@ module gitlab.hobot.cc/aidi/slardar
 go 1.16
 
 require (
+	github.com/HdrHistogram/hdrhistogram-go v1.1.2 // indirect
+	github.com/astaxie/beego v1.12.3
+	github.com/gin-gonic/gin v1.7.7
 	github.com/nacos-group/nacos-sdk-go v1.0.9
+	github.com/opentracing/opentracing-go v1.2.0
+	github.com/petermattis/goid v0.0.0-20180202154549-b0b1615b78e5
 	github.com/sirupsen/logrus v1.8.1
 	github.com/spf13/viper v1.9.0
+	github.com/uber/jaeger-client-go v2.30.0+incompatible
+	github.com/uber/jaeger-lib v2.4.1+incompatible // indirect
 	gopkg.in/yaml.v2 v2.4.0
 )
