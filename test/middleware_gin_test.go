@@ -18,8 +18,10 @@ Step1: 服务部署配置：增加APP_NAME环境变量，值为微服务的名�
        增加AITC_MODE环境变量，值为服务部署的环境，可选值包括dev/test/pre/prod/saas-test/saas-prod；
        增加CONF_PATH环境变量，值为保存在本地的服务配置文件目录，默认值为os.Getwd()
 Step2: env.Init()来初始化服务配置
-Step3: 使用middleware.GinTrace()中间件，自动获取本次请求中的TraceID信息并存入ctx中
-Step4: 使用log打印日志时，自动打印TraceID信息
+Step3: 使用middleware.GinUserAuth()中间件，自动进行鉴权并获取本次请求的用户相关信息
+Step4: 使用middleware.GinTrace()中间件，自动获取本次请求中的TraceID信息并存入ctx中
+Step5: 使用middleware.GinAccessLog()中间件，自动打印本次请求的延时、响应码的日志信息
+Step6: 使用log打印日志时，自动打印TraceID信息
 */
 
 func Test_Middleware_Gin(t *testing.T) {
@@ -31,6 +33,7 @@ func Test_Middleware_Gin(t *testing.T) {
 
 	router := gin.New()
 
+	router.Use(middleware.GinUserAuth(nil))
 	router.Use(middleware.GinTrace())
 	router.Use(middleware.GinAccessLog())
 
