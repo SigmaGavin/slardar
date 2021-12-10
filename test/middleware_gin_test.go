@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"io/ioutil"
 	"os"
 	"testing"
 
@@ -21,7 +22,7 @@ Step3: 使用middleware.GinTrace()中间件，自动获取本次请求中的Trac
 Step4: 使用log打印日志时，自动打印TraceID信息
 */
 
-func Test_Middlerware_Gin(t *testing.T) {
+func Test_Middleware_Gin(t *testing.T) {
 	os.Setenv("APP_NAME", "test_app")
 	os.Setenv("AITC_MODE", "dev")
 	ctx := context.Background()
@@ -31,13 +32,16 @@ func Test_Middlerware_Gin(t *testing.T) {
 	router := gin.New()
 
 	router.Use(middleware.GinTrace())
+	router.Use(middleware.GinAccessLog())
 
 	router.Any("/", func(c *gin.Context) {
 		log.Get(c.Request.Context()).Info("get request")
+		body, _ := ioutil.ReadAll(c.Request.Body)
+		log.Get(c.Request.Context()).Info(string(body))
 	})
 
 	addr := "localhost:8081"
 	log.Get(ctx).Info("Server Running on: " + addr)
-	// router.Run(addr)
+	router.Run(addr)
 	log.Get(ctx).Infof("Server Exit")
 }

@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"os"
 
+	"gitlab.hobot.cc/aidi/slardar/ctxkit"
+
 	bctx "github.com/astaxie/beego/context"
 	"github.com/gin-gonic/gin"
 	"github.com/opentracing/opentracing-go"
@@ -95,7 +97,7 @@ func startSpan(req *http.Request) (spanReq *http.Request, span opentracing.Span)
 func setTraceID(req *http.Request, resp http.ResponseWriter) *http.Request {
 	ctx := req.Context()
 	traceID := getTraceID(ctx)
-	ctx = context.WithValue(ctx, TraceIDKey, traceID)
+	ctx = context.WithValue(ctx, ctxkit.TraceIDKey, traceID)
 	if traceID != "" {
 		resp.Header().Set("X-Trace-ID", traceID)
 	}

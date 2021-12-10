@@ -11,7 +11,7 @@ import (
 	"context"
 	"sync"
 
-	"gitlab.hobot.cc/aidi/slardar/middleware"
+	"gitlab.hobot.cc/aidi/slardar/ctxkit"
 
 	"github.com/petermattis/goid"
 	"github.com/sirupsen/logrus"
@@ -46,15 +46,8 @@ func Init() {
 // Get 获取日志实例并打印
 func Get(ctx context.Context) Entry {
 	entry := logger.WithFields(logrus.Fields{
-		"env":        env.ServiceMode,
 		"service_id": env.ServiceName,
-		"trace_id":   middleware.GetTraceID(ctx),
-		"client_ip":  middleware.GetAccessIP(ctx),
-		"thread_id":  goid.Get(),
-		"uid":        middleware.GetAccessUID(ctx),
-		"uname":      middleware.GetAccessUName(ctx),
-		"ouid":       middleware.GetAccessOUID(ctx),
-		"ouname":     middleware.GetAccessOUName(ctx),
+		"trace_id":   ctxkit.GetTraceID(ctx),
 	})
 	return entry
 }
@@ -63,15 +56,24 @@ func Get(ctx context.Context) Entry {
 func GetAudit(ctx context.Context) Entry {
 	entry := logger.WithFields(logrus.Fields{
 		"is_audit":   true,
+		"service_id": env.ServiceName,
+		"trace_id":   ctxkit.GetTraceID(ctx),
+	})
+	return entry
+}
+
+// GetAll 获取所有的日志字段
+func GetAll(ctx context.Context) Entry {
+	entry := logger.WithFields(logrus.Fields{
 		"env":        env.ServiceMode,
 		"service_id": env.ServiceName,
-		"trace_id":   middleware.GetTraceID(ctx),
-		"client_ip":  middleware.GetAccessIP(ctx),
+		"trace_id":   ctxkit.GetTraceID(ctx),
+		"client_ip":  ctxkit.GetAccessIP(ctx),
 		"thread_id":  goid.Get(),
-		"uid":        middleware.GetAccessUID(ctx),
-		"uname":      middleware.GetAccessUName(ctx),
-		"ouid":       middleware.GetAccessOUID(ctx),
-		"ouname":     middleware.GetAccessOUName(ctx),
+		"uid":        ctxkit.GetAccessUID(ctx),
+		"uname":      ctxkit.GetAccessUName(ctx),
+		"ouid":       ctxkit.GetAccessOUID(ctx),
+		"ouname":     ctxkit.GetAccessOUName(ctx),
 	})
 	return entry
 }

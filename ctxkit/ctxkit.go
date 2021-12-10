@@ -1,12 +1,10 @@
-package middleware
+package ctxkit
 
 import "context"
 
 const (
 	// TraceIDKey ctx中的TraceID标识
 	TraceIDKey int = iota
-	// AccessTimeKey  ctx中请求到达时间的标识
-	AccessTimeKey
 	// AccessIPKey ctx中请求IP的标识
 	AccessIPKey
 	// AccessUIDKey ctx中请求用户ID标识
@@ -22,11 +20,6 @@ const (
 func GetTraceID(ctx context.Context) string {
 	traceID, _ := ctx.Value(TraceIDKey).(string)
 	return traceID
-}
-
-func GetAccessTime(ctx context.Context) string {
-	t, _ := ctx.Value(AccessTimeKey).(string)
-	return t
 }
 
 func GetAccessIP(ctx context.Context) string {
