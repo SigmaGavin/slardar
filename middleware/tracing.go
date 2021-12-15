@@ -76,6 +76,12 @@ var BeegoTrace = func(c *bctx.Context) {
 	c.Request = setTraceID(c.Request, c.ResponseWriter)
 }
 
+// InjectTraceID 在http请求头中注入HTTP请求 TODO: 提供http client，关闭span
+func InjectTraceID(ctx context.Context, operationName string, header http.Header) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, operationName)
+	opentracing.GlobalTracer().Inject(span.Context(), opentracing.HTTPHeaders, opentracing.HTTPHeadersCarrier(header))
+}
+
 func startSpan(req *http.Request) (spanReq *http.Request, span opentracing.Span) {
 	ctx := req.Context()
 
