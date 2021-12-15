@@ -45,10 +45,14 @@ func Init() {
 
 // Get 获取日志实例并打印
 func Get(ctx context.Context) Entry {
-	entry := logger.WithFields(logrus.Fields{
-		"service_id": env.ServiceName,
-		"trace_id":   ctxkit.GetTraceID(ctx),
-	})
+	fields := logrus.Fields{}
+	if env.ServiceName != "" {
+		fields["service_id"] = env.ServiceName
+	}
+	if traceID := ctxkit.GetTraceID(ctx); traceID != "" {
+		fields["trace_id"] = traceID
+	}
+	entry := logger.WithFields(fields)
 	return entry
 }
 
