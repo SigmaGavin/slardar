@@ -60,8 +60,15 @@ func Get(ctx context.Context) Entry {
 func GetAudit(ctx context.Context) Entry {
 	entry := logger.WithFields(logrus.Fields{
 		"is_audit":   true,
+		"env":        env.ServiceMode,
 		"service_id": env.ServiceName,
 		"trace_id":   ctxkit.GetTraceID(ctx),
+		"client_ip":  ctxkit.GetAccessIP(ctx),
+		"thread_id":  goid.Get(),
+		"uid":        ctxkit.GetAccessUID(ctx),
+		"uname":      ctxkit.GetAccessUName(ctx),
+		"ouid":       ctxkit.GetAccessOUID(ctx),
+		"ouname":     ctxkit.GetAccessOUName(ctx),
 	})
 	return entry
 }
