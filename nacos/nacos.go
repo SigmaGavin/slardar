@@ -23,13 +23,13 @@ var (
 	DevSC = constant.ServerConfig{
 		Scheme:      "http",
 		ContextPath: "/nacos",
-		IpAddr:      "nacos.aidi-dev.hobot.cc",
+		IpAddr:      "nacos-headless.nacos:8848",
 		Port:        80,
 	}
 	TestSC = constant.ServerConfig{
 		Scheme:      "http",
 		ContextPath: "/nacos",
-		IpAddr:      "nacos.aidi-test.hobot.cc",
+		IpAddr:      "nacos-headless.nacos:8848",
 		Port:        80,
 	}
 	PreSC = constant.ServerConfig{
@@ -82,7 +82,12 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		NamespaceId:         namespace,
 		AppName:             env.EnvAppName,
 		NotLoadCacheAtStart: true,
-		LogLevel:            "error",
+		TimeoutMs:           3000,
+		LogLevel:            "info",
+		LogDir:              "/tmp/nacos/log",
+		CacheDir:            "/tmp/nacos/cache",
+		RotateTime:          "12h",
+		MaxAge:              3,
 	}
 	sc, ok := SCMap[env.ServiceMode]
 	if !ok {
@@ -127,39 +132,38 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 	}
 
 	// 开启本地与nacos的自动同步
-	go func() {
-		err = cli.ListenConfig(vo.ConfigParam{
-			DataId: dataID,
-			Group:  group,
+	err = cli.ListenConfig(vo.ConfigParam{
+		DataId: dataID,
+		Group:  group,
 
-			OnChange: func(namespace, group, dataId, data string) {
-				defer func() {
-					if r := recover(); r != nil {
-						log.Printf("nacos on change panic: %v", r)
-					}
-				}()
-
-				if data == "" {
-					log.Print("nacos on change is empty")
-					return
+		OnChange: func(namespace, group, dataId, data string) {
+			log.Println("app conf on change")
+			defer func() {
+				if r := recover(); r != nil {
+					log.Printf("nacos on change panic: %v", r)
 				}
+			}()
 
-				err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+".yaml"), []byte(data), 0644)
+			if data == "" {
+				log.Print("nacos on change is empty")
+				return
+			}
+
+			err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+".yaml"), []byte(data), 0644)
+			if err != nil {
+				log.Fatal("write config file error: " + err.Error())
+			}
+			if conf != nil {
+				err = yaml.Unmarshal([]byte(data), conf)
 				if err != nil {
-					log.Fatal("write config file error: " + err.Error())
+					log.Fatal("yaml unmarshall error: " + err.Error())
 				}
-				if conf != nil {
-					err = yaml.Unmarshal([]byte(data), conf)
-					if err != nil {
-						log.Fatal("yaml unmarshall error: " + err.Error())
-					}
-				}
-			},
-		})
-		if err != nil {
-			log.Fatal("nacos listen config error: " + err.Error())
-		}
-	}()
+			}
+		},
+	})
+	if err != nil {
+		log.Fatal("nacos listen config error: " + err.Error())
+	}
 	return
 }
 
