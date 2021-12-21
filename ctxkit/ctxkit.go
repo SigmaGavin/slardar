@@ -1,6 +1,9 @@
 package ctxkit
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 const (
 	// TraceIDKey ctx中的TraceID标识
@@ -15,6 +18,10 @@ const (
 	AccessOUIDKey
 	// AccessOUNameKey ctx中请求用户所在OU的名称标识
 	AccessOUNameKey
+	// TaskNameKey 定时任务名称
+	TaskNameKey
+	// StartTimeKey 请求开始时间，类型：time.Time
+	StartTimeKey
 )
 
 func GetTraceID(ctx context.Context) string {
@@ -50,4 +57,26 @@ func GetAccessOUID(ctx context.Context) int {
 func GetAccessOUName(ctx context.Context) string {
 	oName, _ := ctx.Value(AccessOUNameKey).(string)
 	return oName
+}
+
+// SetTaskName 记录定时任务名称
+func SetTaskName(ctx context.Context, name string) context.Context {
+	return context.WithValue(ctx, TaskNameKey, name)
+}
+
+// GetTaskName 获取定时任务名称
+func GetTaskName(ctx context.Context) (name string) {
+	name, _ = ctx.Value(TaskNameKey).(string)
+	return
+}
+
+// SetAccessTime 记录请求的时间戳
+func SetAccessTime(ctx context.Context, t time.Time) context.Context {
+	return context.WithValue(ctx, StartTimeKey, t)
+}
+
+// GetAccessTime 获取请求的时间戳
+func GetAccessTime(ctx context.Context) (t time.Time) {
+	t, _ = ctx.Value(StartTimeKey).(time.Time)
+	return
 }

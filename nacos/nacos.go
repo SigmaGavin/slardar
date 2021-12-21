@@ -197,3 +197,13 @@ func GetStrings(key string) (s []string) {
 func GetInt32(key string) (value int32) {
 	return v.GetInt32(key)
 }
+
+// GetBool 获取bool类型配置
+func GetBool(key string) bool {
+	return v.GetBool(key)
+}
+
+// GetFloat64 获取float64类型配置
+func GetFloat64(key string) float64 {
+	return v.GetFloat64(key)
+}
