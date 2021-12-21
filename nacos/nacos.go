@@ -198,6 +198,11 @@ func GetInt32(key string) (value int32) {
 	return v.GetInt32(key)
 }
 
+// GetInt64 获取 int64 配置
+func GetInt64(key string) (value int64) {
+	return v.GetInt64(key)
+}
+
 // GetBool 获取bool类型配置
 func GetBool(key string) bool {
 	return v.GetBool(key)
