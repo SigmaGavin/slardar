@@ -62,7 +62,7 @@ func GinTrace() gin.HandlerFunc {
 		var span opentracing.Span
 		c.Request, span = startSpan(c.Request)
 		defer span.Finish()
-		c.Request = setTraceID(c.Request, c.Writer)
+		c.Request = SetTraceID(c.Request, c.Writer)
 		c.Next()
 	}
 }
@@ -73,7 +73,7 @@ var BeegoTrace = func(c *bctx.Context) {
 	c.Request, span = startSpan(c.Request)
 	defer span.Finish()
 
-	c.Request = setTraceID(c.Request, c.ResponseWriter)
+	c.Request = SetTraceID(c.Request, c.ResponseWriter)
 }
 
 // InjectTraceID 在http请求头中注入HTTP请求 TODO: 提供http client，关闭span
@@ -100,17 +100,19 @@ func startSpan(req *http.Request) (spanReq *http.Request, span opentracing.Span)
 	return
 }
 
-func setTraceID(req *http.Request, resp http.ResponseWriter) *http.Request {
+// SetTraceID 将trace id信息注入到ctx中，同时加入到响应头中
+func SetTraceID(req *http.Request, resp http.ResponseWriter) *http.Request {
 	ctx := req.Context()
-	traceID := getTraceID(ctx)
-	ctx = context.WithValue(ctx, ctxkit.TraceIDKey, traceID)
+	traceID := GetTraceID(ctx)
+	ctx = ctxkit.SetTraceID(ctx, traceID)
 	if traceID != "" {
 		resp.Header().Set("X-Trace-ID", traceID)
 	}
 	return req.WithContext(ctx)
 }
 
-func getTraceID(ctx context.Context) string {
+// GetTraceID 从span中获取trace id
+func GetTraceID(ctx context.Context) string {
 	span := opentracing.SpanFromContext(ctx)
 	if span == nil {
 		return ""

@@ -22,6 +22,11 @@ func GetTraceID(ctx context.Context) string {
 	return traceID
 }
 
+// SetTraceID 向ctx中注入trace id
+func SetTraceID(ctx context.Context, traceID string) context.Context {
+	return context.WithValue(ctx, TraceIDKey, traceID)
+}
+
 func GetAccessIP(ctx context.Context) string {
 	ip, _ := ctx.Value(AccessIPKey).(string)
 	return ip

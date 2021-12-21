@@ -10,6 +10,7 @@ import (
 	"io/ioutil"
 	"log"
 	"path"
+	"strings"
 
 	"github.com/nacos-group/nacos-sdk-go/clients"
 	"github.com/nacos-group/nacos-sdk-go/common/constant"
@@ -168,6 +169,31 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 	return
 }
 
+// Get 获取配置
 func Get(key string) interface{} {
 	return v.Get(key)
+}
+
+// GetString 获取配置
+func GetString(key string) (value string) {
+	value = v.GetString(key)
+	return
+}
+
+// GetStrings 以,分割字符串
+// a,b,c,d   ===>  ["a", "b", "c", "d"]
+func GetStrings(key string) (s []string) {
+	value := GetString(key)
+	if value == "" {
+		return
+	}
+	for _, v := range strings.Split(value, ",") {
+		s = append(s, v)
+	}
+	return
+}
+
+// GetInt32 获取 int32 配置
+func GetInt32(key string) (value int32) {
+	return v.GetInt32(key)
 }
