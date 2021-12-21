@@ -23,13 +23,13 @@ var (
 	DevSC = constant.ServerConfig{
 		Scheme:      "http",
 		ContextPath: "/nacos",
-		IpAddr:      "nacos-headless.nacos:8848",
+		IpAddr:      "nacos.aidi-dev.hobot.cc",
 		Port:        80,
 	}
 	TestSC = constant.ServerConfig{
 		Scheme:      "http",
 		ContextPath: "/nacos",
-		IpAddr:      "nacos-headless.nacos:8848",
+		IpAddr:      "nacos.aidi-test.hobot.cc",
 		Port:        80,
 	}
 	PreSC = constant.ServerConfig{
@@ -88,6 +88,8 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		CacheDir:            "/tmp/nacos/cache",
 		RotateTime:          "12h",
 		MaxAge:              3,
+		Username:            "nacos_readonly",
+		Password:            "nacos_password",
 	}
 	sc, ok := SCMap[env.ServiceMode]
 	if !ok {
@@ -137,7 +139,6 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		Group:  group,
 
 		OnChange: func(namespace, group, dataId, data string) {
-			log.Println("app conf on change")
 			defer func() {
 				if r := recover(); r != nil {
 					log.Printf("nacos on change panic: %v", r)
