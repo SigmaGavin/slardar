@@ -45,6 +45,17 @@ var runModeMap = map[string]RunMode{
 	"saas-prod": SaasProdMode,
 }
 
+// runModelString mode->env
+var runModelString = map[RunMode]string{
+	LocalMode:    "local",
+	DevMode:      "dev",
+	TestMode:     "test",
+	PreMode:      "pre",
+	ProdMode:     "prod",
+	SaasTestMode: "saas-test",
+	SaasProdMode: "saas-prod",
+}
+
 var (
 	// ServiceName 服务的名称，全PDT唯一,对应环境变量APP_NAME
 	ServiceName string
@@ -107,4 +118,9 @@ func getDefaultConfFromEnv() {
 	}
 	ClusterName = clusterName
 
+}
+
+// GetDeployEnv 获取机器的环境
+func GetDeployEnv(mode RunMode) string {
+	return runModelString[mode]
 }
