@@ -12,7 +12,9 @@ require (
 	github.com/parnurzeal/gorequest v0.2.16
 	github.com/petermattis/goid v0.0.0-20180202154549-b0b1615b78e5
 	github.com/sirupsen/logrus v1.8.1
-	github.com/spf13/viper v1.9.0
+	github.com/spf13/cobra v1.3.0
+	github.com/spf13/viper v1.10.0
+	github.com/stretchr/testify v1.7.0
 	github.com/uber/jaeger-client-go v2.30.0+incompatible
 	github.com/uber/jaeger-lib v2.4.1+incompatible // indirect
 	gopkg.in/yaml.v2 v2.4.0
