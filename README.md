@@ -2,12 +2,7 @@
 
 ## AIDI PDT基础服务中间件接入说明
 
-### 统一Log接入
+[说明](https://horizonrobotics.feishu.cn/wiki/wikcnoq9RwTp6BK2BRGkS30ol1g)
 
-### 服务追踪接入
-
-### 统一配置中心接入
-
-## 代码结构
-
-
+- golang版本: `v1.16.x or above`
+- cicd镜像: `hub.hobot.cc/builder/data_pipeline_docker:v3`
