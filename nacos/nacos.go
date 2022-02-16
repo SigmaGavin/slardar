@@ -96,6 +96,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 	if !ok {
 		log.Fatal("get nacos service config error")
 	}
+	log.Printf("using nacos service config: %+v", sc)
 	cli, err := clients.NewConfigClient(vo.NacosClientParam{
 		ClientConfig:  cc,
 		ServerConfigs: []constant.ServerConfig{sc},
