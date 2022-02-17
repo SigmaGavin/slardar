@@ -11,8 +11,7 @@ import (
 	"io"
 	"net/http"
 	"os"
-
-	"gitlab.hobot.cc/aidi/slardar/ctxkit"
+	"strconv"
 
 	bctx "github.com/astaxie/beego/context"
 	"github.com/gin-gonic/gin"
@@ -20,6 +19,7 @@ import (
 	"github.com/opentracing/opentracing-go/ext"
 	"github.com/uber/jaeger-client-go"
 	"github.com/uber/jaeger-client-go/zipkin"
+	"gitlab.hobot.cc/aidi/slardar/ctxkit"
 	"gitlab.hobot.cc/aidi/slardar/env"
 )
 
@@ -29,7 +29,12 @@ var traceCloser io.Closer
 
 func init() {
 	var reporter jaeger.Reporter
-	agent := os.Getenv(env.JaegerTraceAgent)
+	agent := os.Getenv(env.TraceAgent)
+	samp := 0.0
+	if samplerConfig := os.Getenv(env.TraceSampler); samplerConfig != "" {
+		samp, _ = strconv.ParseFloat(samplerConfig, 64)
+	}
+
 	if agent == "" {
 		reporter = jaeger.NewNullReporter()
 	} else {
@@ -38,7 +43,7 @@ func init() {
 		transport, _ := jaeger.NewUDPTransport(agent, 0)
 		reporter = jaeger.NewRemoteReporter(transport)
 	}
-	sampler, _ := jaeger.NewProbabilisticSampler(env.JaegerTraceSampler)
+	sampler, _ := jaeger.NewProbabilisticSampler(samp)
 
 	// 支持 zipkin B3 http header
 	propagator := zipkin.NewZipkinB3HTTPHeaderPropagator()

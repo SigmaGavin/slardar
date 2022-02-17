@@ -9,7 +9,6 @@ package env
 import (
 	"log"
 	"os"
-	"strconv"
 	"sync"
 )
 
@@ -25,12 +24,12 @@ const (
 	SaasTestMode                // 公有云测试环境
 	SaasProdMode                // 公有云线上环境
 
-	EnvAppName      = "APP_NAME"
-	EnvRunMode      = "AITC_MODE"
-	EnvConfPath     = "CONF_PATH"
-	EnvTraceAgent   = "JAEGER_TRACE_AGENT"
-	EnvTraceSampler = "JAEGER_TRACE_SAMPLER"
-	EnvClusterName  = "CLUSTER_NAME"
+	EnvAppName     = "APP_NAME"
+	EnvRunMode     = "AITC_MODE"
+	EnvConfPath    = "CONF_PATH"
+	TraceAgent     = "JAEGER_TRACE_AGENT"
+	TraceSampler   = "JAEGER_TRACE_SAMPLER"
+	EnvClusterName = "CLUSTER_NAME"
 )
 
 var runModeMap = map[string]RunMode{
@@ -63,10 +62,6 @@ var (
 	ServiceMode RunMode
 	// ConfPath 服务的配置文件存放路径
 	ConfPath string
-	// JaegerTraceAgent JAEGER服务地址
-	JaegerTraceAgent string
-	// JaegerTraceSampler JAEGER采样频率
-	JaegerTraceSampler float64
 	// ClusterName 服务所在的集群信息
 	ClusterName string
 )
@@ -103,14 +98,7 @@ func getDefaultConfFromEnv() {
 		}
 		ConfPath = confPath
 	}
-	JaegerTraceAgent = os.Getenv(EnvTraceAgent)
-	JaegerTraceSampler = 0.0
-	if sampler := os.Getenv(EnvTraceSampler); sampler != "" {
-		samplerVal, err := strconv.ParseFloat(sampler, 64)
-		if err == nil {
-			JaegerTraceSampler = samplerVal
-		}
-	}
+
 	clusterName := os.Getenv(EnvClusterName)
 	if clusterName == "" {
 		log.Println("env CLUSTER_NAME is empty, use default idc")
