@@ -30,12 +30,8 @@ var traceCloser io.Closer
 func init() {
 	var reporter jaeger.Reporter
 	agent := os.Getenv(env.TraceAgent)
-	samp := 0.0
-	if samplerConfig := os.Getenv(env.TraceSampler); samplerConfig != "" {
-		samp, _ = strconv.ParseFloat(samplerConfig, 64)
-	}
-
-	if agent == "" {
+	serviceName := os.Getenv(env.EnvAppName)
+	if agent == "" || serviceName == "" {
 		reporter = jaeger.NewNullReporter()
 	} else {
 		// Jaeger tracer can be initialized with transport that will
@@ -43,12 +39,17 @@ func init() {
 		transport, _ := jaeger.NewUDPTransport(agent, 0)
 		reporter = jaeger.NewRemoteReporter(transport)
 	}
+
+	samp := 0.0
+	if samplerConfig := os.Getenv(env.TraceSampler); samplerConfig != "" {
+		samp, _ = strconv.ParseFloat(samplerConfig, 64)
+	}
 	sampler, _ := jaeger.NewProbabilisticSampler(samp)
 
 	// 支持 zipkin B3 http header
 	propagator := zipkin.NewZipkinB3HTTPHeaderPropagator()
 	tracer, c := jaeger.NewTracer(
-		env.ServiceName,
+		serviceName,
 		sampler,
 		reporter,
 		jaeger.TracerOptions.Injector(opentracing.HTTPHeaders, propagator),
@@ -127,4 +128,12 @@ func GetTraceID(ctx context.Context) string {
 		return ""
 	}
 	return sc.TraceID().String()
+}
+
+func Close() {
+	if traceCloser == nil {
+		return
+	}
+
+	traceCloser.Close()
 }
