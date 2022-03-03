@@ -64,6 +64,8 @@ var (
 	ConfPath string
 	// ClusterName 服务所在的集群信息
 	ClusterName string
+	// InstanceID 机器的host name
+	InstanceID string
 )
 
 var once = &sync.Once{}
@@ -106,6 +108,7 @@ func getDefaultConfFromEnv() {
 	}
 	ClusterName = clusterName
 
+	InstanceID, _ = os.Hostname()
 }
 
 // GetDeployEnv 获取机器的环境
