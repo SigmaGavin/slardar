@@ -3,7 +3,6 @@ package sqlx
 import (
 	"context"
 	"database/sql/driver"
-	"os"
 	"time"
 
 	"github.com/ngrok/sqlmw"
@@ -38,7 +37,7 @@ func (o observer) ConnExecContext(ctx context.Context, conn driver.ExecerContext
 	log.Get(ctx).WithFields(log.Fields{
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
-		"instance_id": os.Hostname(),
+		"instance_id": env.InstanceID,
 	}).Infof("[sqlx] name: %s exec: %s args: %v, cost: %v", o.name, query, values(args), d)
 
 	table, cmd := parseSQL(query)
@@ -69,7 +68,7 @@ func (o observer) ConnQueryContext(ctx context.Context, conn driver.QueryerConte
 	log.Get(ctx).WithFields(log.Fields{
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
-		"instance_id": os.Hostname(),
+		"instance_id": env.InstanceID,
 	}).Infof("[sqlx] name: %s query: %s args: %v cost: %v", o.name, query, values(args), d)
 
 	table, cmd := parseSQL(query)
@@ -126,7 +125,7 @@ func (o observer) StmtExecContext(ctx context.Context, stmt driver.StmtExecConte
 	log.Get(ctx).WithFields(log.Fields{
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
-		"instance_id": os.Hostname(),
+		"instance_id": env.InstanceID,
 	}).Infof("[sqlx] name: %s exec stmt: %s, args: %v, cost: %v", o.name, query, values(args), d)
 
 	table, cmd := parseSQL(query)
@@ -155,7 +154,7 @@ func (o observer) StmtQueryContext(ctx context.Context, stmt driver.StmtQueryCon
 	log.Get(ctx).WithFields(log.Fields{
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
-		"instance_id": os.Hostname(),
+		"instance_id": env.InstanceID,
 	}).Infof("[sqlx] name: %s, query stmt: %s, args: %v, cost: %v", o.name, query, values(args), d)
 
 	table, cmd := parseSQL(query)
@@ -183,7 +182,7 @@ func (o observer) ConnBeginTx(ctx context.Context, conn driver.ConnBeginTx, txOp
 	log.Get(ctx).WithFields(log.Fields{
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
-		"instance_id": os.Hostname(),
+		"instance_id": env.InstanceID,
 	}).Infof("[sqlx] name: %s, begin, cost: %v", o.name, d)
 	sqlDurations.WithLabelValues(o.name, "", "begin").Observe(d.Seconds())
 	return
@@ -205,7 +204,7 @@ func (o observer) TxCommit(ctx context.Context, tx driver.Tx) (err error) {
 	log.Get(ctx).WithFields(log.Fields{
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
-		"instance_id": os.Hostname(),
+		"instance_id": env.InstanceID,
 	}).Infof("[sqlx] name: %s, commit, cost: %v", o.name, d)
 	sqlDurations.WithLabelValues(o.name, "", "commit").Observe(d.Seconds())
 	return
@@ -227,7 +226,7 @@ func (o observer) TxRollback(ctx context.Context, tx driver.Tx) (err error) {
 	log.Get(ctx).WithFields(log.Fields{
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
-		"instance_id": os.Hostname(),
+		"instance_id": env.InstanceID,
 	}).Infof("[sqldb] name:%s, rollback, cost: %v", o.name, d)
 
 	sqlDurations.WithLabelValues(o.name, "", "rollback").Observe(d.Seconds())
