@@ -7,9 +7,9 @@ import (
 	"os"
 	"os/signal"
 
-	"{{.name}}/conf"
-	hello_pb "{{.name}}/api/hello"
-	hello_svc "{{.name}}/service/hello"
+	hello_pb "{{ .name }}/api/hello"
+	"{{ .name }}/conf"
+	hello_svc "{{ .name }}/service/hello"
 
 	"github.com/gin-gonic/gin"
 	"gitlab.hobot.cc/aidi/slardar/pkg/configer"
@@ -56,5 +56,5 @@ func main() {
 
 func registerRouter(router *gin.Engine) {
 	//TODO: Add router for module service and Add middlewares
-	hello_pb.RegisterBlogServiceHTTPServer(router, &hello_svc.HelloService{})
+	hello_pb.RegisterHelloHTTPServer(router, &hello_svc.HelloService{})
 }

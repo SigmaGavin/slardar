@@ -1,0 +1,77 @@
+package protobuilder
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+
+	"github.com/urfave/cli"
+	"gitlab.hobot.cc/aidi/slardar/cmd/aidi-gin/internal/base"
+	"gitlab.hobot.cc/aidi/slardar/log"
+)
+
+func GenApi(c *cli.Context) (err error) {
+	base.SetLogLevel(c)
+	base.ErrorExit(base.CheckProjectPwd(c))
+	base.ErrorExit(base.CheckPrerequisite(c))
+	proto := c.String("path")
+	if err = base.CheckCommand("protoc-gen-go", "protoc-gen-gin"); err != nil {
+		cmd := exec.Command("aidi-gin", "upgrade")
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		if err = cmd.Run(); err != nil {
+			return err
+		}
+	}
+
+	if strings.HasSuffix(proto, ".proto") {
+		err = generate(proto)
+	} else {
+		err = walk(proto)
+	}
+	return err
+}
+
+func walk(dir string) error {
+	if dir == "" {
+		dir = "."
+	}
+	return filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
+		if ext := filepath.Ext(path); ext != ".proto" || strings.HasPrefix(path, "third_protos") {
+			return nil
+		}
+		return generate(path)
+	})
+}
+
+// generate is used to execute the generate command for the specified proto file
+func generate(proto string) error {
+	input := []string{
+		"--proto_path=.",
+		"--proto_path=./third_protos/",
+	}
+
+	inputExt := []string{
+		"--go_out=paths=source_relative:.",
+		"--gin_out=paths=source_relative:.",
+	}
+	input = append(input, inputExt...)
+	protoBytes, err := os.ReadFile(proto)
+	if err == nil && len(protoBytes) > 0 {
+		if ok, _ := regexp.Match(`\n[^/]*(import)\s+"validate/validate.proto"`, protoBytes); ok {
+			input = append(input, "--validate_out=lang=go,paths=source_relative:.")
+		}
+	}
+	input = append(input, proto)
+	fd := exec.Command("protoc", input...)
+	fd.Stdout = os.Stdout
+	fd.Stderr = os.Stderr
+	fd.Dir = "."
+	if err := fd.Run(); err != nil {
+		return err
+	}
+	log.Infof("proto: %s", proto)
+	return nil
+}
