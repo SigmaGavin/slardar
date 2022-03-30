@@ -7,7 +7,7 @@ API_PROTO_FILES=$(shell find api -name *.proto)
 # init env
 init:
 	go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-	go install gitlab.hobot.cc/aidi/antares/protoc-gen-gin@latest
+	go install github.com/x-lambda/protoc-gen-gin@latest
 	go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@latest
 	go install github.com/envoyproxy/protoc-gen-validate@latest
 	go install github.com/amsokol/protoc-gen-gotag@latest
