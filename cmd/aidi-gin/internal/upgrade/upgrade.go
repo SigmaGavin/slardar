@@ -7,7 +7,9 @@ import (
 
 func Upgrade(c *cli.Context) error {
 	return base.GoInstall(
-		"google.golang.org/protobuf/cmd/protoc-gen-go@latest",
-		"github.com/x-lambda/protoc-gen-gin@latest",
+		"google.golang.org/protobuf/cmd/protoc-gen-go",
+		"gitlab.hobot.cc/aidi/antares/protoc-gen-gin",
+		"github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2",
+		"github.com/envoyproxy/protoc-gen-validate",
 	)
 }

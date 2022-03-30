@@ -9,12 +9,14 @@ option go_package = "{{ .name }}/api/hello;hello";
 service Hello {
 	rpc CreateHello (CreateHelloRequest) returns (CreateHelloReply){
 		 option (google.api.http) = {
-		 	post: "/api/v1/hello"
+		 	post: "/api/v1/hello",
+			body: "*"
 		};
 	};
 	rpc UpdateHello (UpdateHelloRequest) returns (UpdateHelloReply){
 		option (google.api.http) = {
-		 	put: "/api/v1/hello/{target_id}"
+		 	put: "/api/v1/hello/{target_id}",
+			body: "*"
 		};
 	};
 	rpc DeleteHello (DeleteHelloRequest) returns (DeleteHelloReply){
@@ -34,16 +36,24 @@ service Hello {
 	};
 }
 
-message CreateHelloRequest {}
+message CreateHelloRequest {
+}
 message CreateHelloReply {}
 
-message UpdateHelloRequest {}
-message UpdateHelloReply {}
+message UpdateHelloRequest {
+	string target_id = 1;
+}
+message UpdateHelloReply {
+}
 
-message DeleteHelloRequest {}
+message DeleteHelloRequest {
+	string target_id = 1;
+}
 message DeleteHelloReply {}
 
-message GetHelloRequest {}
+message GetHelloRequest {
+	string target_id = 1;
+}
 message GetHelloReply {}
 
 message ListHelloRequest {}

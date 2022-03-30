@@ -17,7 +17,7 @@ func GenApi(c *cli.Context) (err error) {
 	base.ErrorExit(base.CheckProjectPwd(c))
 	base.ErrorExit(base.CheckPrerequisite(c))
 	proto := c.String("path")
-	if err = base.CheckCommand("protoc-gen-go", "protoc-gen-gin"); err != nil {
+	if err = base.CheckCommand("protoc-gen-go", "protoc-gen-gin", "protoc-gen-openapiv2", "protoc-gen-validate"); err != nil {
 		cmd := exec.Command("aidi-gin", "upgrade")
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
@@ -56,6 +56,8 @@ func generate(proto string) error {
 	inputExt := []string{
 		"--go_out=paths=source_relative:.",
 		"--gin_out=paths=source_relative:.",
+		"--openapiv2_out=.",
+		"--openapiv2_opt=logtostderr=true,json_names_for_fields=false",
 	}
 	input = append(input, inputExt...)
 	protoBytes, err := os.ReadFile(proto)
