@@ -12,6 +12,7 @@ import (
 	hello_svc "{{ .name }}/service/hello"
 
 	"github.com/gin-gonic/gin"
+	"github.com/go-kratos/swagger-api/openapiv2"
 	"gitlab.hobot.cc/aidi/slardar/pkg/configer"
 )
 
@@ -26,6 +27,7 @@ func main() {
 	}
 
 	router := gin.Default()
+	router.GET("/q/*path", gin.WrapH(openapiv2.NewHandler()))
 	registerRouter(router)
 	quit := make(chan os.Signal)
 	signal.Notify(quit, os.Interrupt)
@@ -49,9 +51,7 @@ func main() {
 			log.Fatal("Server closed unexpect")
 		}
 	}
-
 	log.Println("Server exiting")
-
 }
 
 func registerRouter(router *gin.Engine) {
