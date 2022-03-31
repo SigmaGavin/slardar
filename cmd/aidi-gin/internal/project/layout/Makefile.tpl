@@ -10,20 +10,18 @@ init:
 	go install github.com/x-lambda/protoc-gen-gin@latest
 	go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@latest
 	go install github.com/envoyproxy/protoc-gen-validate@latest
-	go install github.com/amsokol/protoc-gen-gotag@latest
-	go install github.com/amsokol/mongo-go-driver-protobuf@latest
+	go install github.com/srikrsna/protoc-gen-gotag@latest
 
 .PHONY: api
 # generate api proto
 api:
 	protoc --proto_path=./api \
 	       --proto_path=./third_protos \
- 	       --go_out=paths=source_relative:./api \
- 	       --gin_out=paths=source_relative:./api \
-		   --openapiv2_out=. \
-		   --openapiv2_opt=logtostderr=true,json_names_for_fields=false \
+	       --go_out=paths=source_relative:./api \
+	       --gin_out=paths=source_relative:./api \
+	       --openapiv2_out=./api \
+	       --openapiv2_opt=logtostderr=true,json_names_for_fields=false \
 	       $(API_PROTO_FILES)
-
 
 .PHONY: all
 # generate all

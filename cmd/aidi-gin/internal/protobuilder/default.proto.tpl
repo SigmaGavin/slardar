@@ -7,12 +7,14 @@ option go_package = "{{.GoPackage}}";
 service {{.Service}} {
 	rpc Create{{.Service}} (Create{{.Service}}Request) returns (Create{{.Service}}Reply){
 		 option (google.api.http) = {
-		 	post: "/api/v1/{{.ServiceLower}}"
+		 	post: "/api/v1/{{.ServiceLower}}",
+			body: "*"
 		};
 	};
 	rpc Update{{.Service}} (Update{{.Service}}Request) returns (Update{{.Service}}Reply){
 		option (google.api.http) = {
-		 	put: "/api/v1/{{.ServiceLower}}/{target_id}"
+		 	put: "/api/v1/{{.ServiceLower}}/{target_id}",
+			body: "*"
 		};
 	};
 	rpc Delete{{.Service}} (Delete{{.Service}}Request) returns (Delete{{.Service}}Reply){
@@ -35,13 +37,19 @@ service {{.Service}} {
 message Create{{.Service}}Request {}
 message Create{{.Service}}Reply {}
 
-message Update{{.Service}}Request {}
+message Update{{.Service}}Request {
+	string target_id = 1;
+}
 message Update{{.Service}}Reply {}
 
-message Delete{{.Service}}Request {}
+message Delete{{.Service}}Request {
+	string target_id = 1;
+}
 message Delete{{.Service}}Reply {}
 
-message Get{{.Service}}Request {}
+message Get{{.Service}}Request {
+	string target_id = 1;
+}
 message Get{{.Service}}Reply {}
 
 message List{{.Service}}Request {}
