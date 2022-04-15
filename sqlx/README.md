@@ -25,7 +25,7 @@ type User struct {
     CreateTime time.Time
 }
 
-// TableName 返回表面，必须实现
+// TableName 返回表名，必须实现
 func (u User) TableName() string {
     return "t_user"
 }
@@ -218,5 +218,13 @@ func trans(ctx context.Context, conn *Tx) (err error) {
    return
 }
 ```
+
+### Warning:
+
+1. 建表时，所有的数据库字段都应该设置`NOT NULL`和`DEFAULT`值
+
+2. `orm`对象的字段应该使用`db tag`映射
+
+3. `orm`对象的字段应该和表的字段一一对应，如果表中存在某个字段，而orm对象中不存在，则会报错。参考https://fengqi.me/go/629.html
 
 doc: https://horizonrobotics.feishu.cn/file/boxcnFhwQp6OTZkCaKSnYHDWhic
