@@ -22,6 +22,10 @@ api:
 	       --openapiv2_out=./api \
 	       --openapiv2_opt=logtostderr=true,json_names_for_fields=false \
 	       $(API_PROTO_FILES)
+	protoc --proto_path=. \
+	       --proto_path=./third_protos \
+	       --gotag_out=paths=source_relative:. \
+	       $(API_PROTO_FILES)
 
 .PHONY: all
 # generate all

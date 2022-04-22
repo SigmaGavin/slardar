@@ -3,6 +3,8 @@ syntax = "proto3";
 package api.hello;
 
 import "google/api/annotations.proto";
+import "protoc-gen-gotag/tagger/tagger.proto";
+import "validate/validate.proto";
 
 option go_package = "{{ .name }}/api/hello;hello";
 
@@ -41,14 +43,17 @@ message CreateHelloRequest {
 message CreateHelloReply {}
 
 message UpdateHelloRequest {
-	string target_id = 1;
+	string target_id = 1 [(tagger.tags) = "form:\"target_id\""];
+	string name = 2 [ (validate.rules).string = {min_len : 1, max_len : 120} ];
 }
+
 message UpdateHelloReply {
 }
 
 message DeleteHelloRequest {
 	string target_id = 1;
 }
+
 message DeleteHelloReply {}
 
 message GetHelloRequest {
@@ -57,4 +62,5 @@ message GetHelloRequest {
 message GetHelloReply {}
 
 message ListHelloRequest {}
+
 message ListHelloReply {}

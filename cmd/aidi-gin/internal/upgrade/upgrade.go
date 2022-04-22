@@ -11,5 +11,6 @@ func Upgrade(c *cli.Context) error {
 		"github.com/x-lambda/protoc-gen-gin",
 		"github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2",
 		"github.com/envoyproxy/protoc-gen-validate",
+		"github.com/srikrsna/protoc-gen-gotag",
 	)
 }
