@@ -36,7 +36,8 @@ func GinUserAuth(skippedAuthURLs []string) gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, map[string]interface{}{"err_msg": "not login"})
 			return
 		}
-		ctx = context.WithValue(ctx, ctxkit.AccessUNameKey, uName)
+		ctx = ctxkit.SetAccessUName(ctx, uName)
+
 		uID := c.Request.Header.Get("X-Forwarded-Uid")
 		if uID == "" {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, map[string]interface{}{"err_msg": "not login"})
@@ -47,7 +48,7 @@ func GinUserAuth(skippedAuthURLs []string) gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, map[string]interface{}{"err_msg": "not login"})
 			return
 		}
-		ctx = context.WithValue(ctx, ctxkit.AccessUIDKey, uIDInt)
+		ctx = ctxkit.SetAccessUID(ctx, uIDInt)
 
 		ouName := c.Request.Header.Get("X-Forwarded-Orga")
 		ouID := c.Request.Header.Get("X-Forwarded-Orgaid")
@@ -63,6 +64,10 @@ func GinUserAuth(skippedAuthURLs []string) gin.HandlerFunc {
 		c.Set("user", userInfo)
 
 		ctx = context.WithValue(ctx, ctxkit.AccessIPKey, c.ClientIP())
+
+		// 提取token
+		token, _ := c.Cookie("user-token")
+		ctx = ctxkit.SetToken(ctx, token)
 
 		c.Request = c.Request.WithContext(ctx)
 		c.Next()
