@@ -57,7 +57,7 @@ func GetAccessUName(ctx context.Context) string {
 }
 
 // SetAccessUName 记录用户名
-func SetAccessUName(ctx context.Context, name string)  context.Context{
+func SetAccessUName(ctx context.Context, name string) context.Context {
 	return context.WithValue(ctx, AccessUNameKey, name)
 }
 
