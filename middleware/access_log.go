@@ -21,11 +21,10 @@ func GinAccessLog() gin.HandlerFunc {
 		startTime := time.Now()
 		accessLog["start_time"] = startTime.Format("2006/01/02-15:04:05")
 		accessLog["path"] = c.Request.RequestURI
-		data, err := c.GetRawData()
-		if err != nil {
-			accessLog["raw_data"] = err.Error()
-		} else {
-			accessLog["raw_data"] = string(data)
+		accessLog["msg"] = "new rpc"
+		data, _ := c.GetRawData()
+		if len(data) < 1000 {
+			accessLog["body"] = string(data)
 		}
 		c.Request.Body = ioutil.NopCloser(bytes.NewBuffer(data))
 
