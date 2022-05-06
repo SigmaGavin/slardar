@@ -10,14 +10,16 @@ require (
 	github.com/emicklei/proto v1.9.2
 	github.com/gin-gonic/gin v1.7.7
 	github.com/go-sql-driver/mysql v1.5.0
+	github.com/google/go-cmp v0.5.7 // indirect
 	github.com/jmoiron/sqlx v1.3.4
 	github.com/nacos-group/nacos-sdk-go v1.0.9
 	github.com/ngrok/sqlmw v0.0.0-20211220175533-9d16fdc47b31
 	github.com/opentracing/opentracing-go v1.2.0
 	github.com/parnurzeal/gorequest v0.2.16
 	github.com/petermattis/goid v0.0.0-20180202154549-b0b1615b78e5
-	github.com/prometheus/client_golang v1.7.0
+	github.com/prometheus/client_golang v1.12.1
 	github.com/sirupsen/logrus v1.8.1
+	github.com/slok/go-http-metrics v0.10.0
 	github.com/spf13/cobra v1.3.0
 	github.com/spf13/viper v1.10.0
 	github.com/stretchr/testify v1.7.0
@@ -27,6 +29,7 @@ require (
 	github.com/urfave/cli v1.22.5
 	golang.org/x/mod v0.5.0
 	golang.org/x/sync v0.0.0-20210220032951-036812b2e83c
+	golang.org/x/sys v0.0.0-20220330033206-e17cdc41300f // indirect
 	gopkg.in/yaml.v2 v2.4.0
 	moul.io/http2curl v1.0.0 // indirect
 )
