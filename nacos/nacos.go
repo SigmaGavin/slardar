@@ -81,7 +81,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 	// 拉取nacos远程配置
 	cc := &constant.ClientConfig{
 		NamespaceId:         namespace,
-		AppName:             env.EnvAppName,
+		AppName:             env.AppName,
 		NotLoadCacheAtStart: true,
 		TimeoutMs:           3000,
 		LogLevel:            "info",
@@ -92,14 +92,25 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		Username:            "nacos_readonly",
 		Password:            "nacos_password",
 	}
-	sc, ok := SCMap[env.ServiceMode]
-	if !ok {
-		log.Fatal("get nacos service config error")
+	var serverConf constant.ServerConfig
+	if env.UseUserNacosConf() {
+		serverConf = constant.ServerConfig{
+			Scheme:      env.NacosScheme,
+			ContextPath: env.NacosContext,
+			IpAddr:      env.NacosIPAddr,
+			Port:        uint64(env.NacosPort),
+		}
+	} else {
+		sc, ok := SCMap[env.ServiceMode]
+		if !ok {
+			log.Fatal("get nacos service config error")
+		}
+		serverConf = sc
 	}
-	log.Printf("using nacos service config: %+v", sc)
+	log.Printf("using nacos service config: %+v", serverConf)
 	cli, err := clients.NewConfigClient(vo.NacosClientParam{
 		ClientConfig:  cc,
-		ServerConfigs: []constant.ServerConfig{sc},
+		ServerConfigs: []constant.ServerConfig{serverConf},
 	})
 	if err != nil {
 		log.Fatal("get nacos config client error: " + err.Error())

@@ -44,3 +44,25 @@ func Test_Nacos(t *testing.T) {
 	//	time.Sleep(time.Second * 5)
 	//}
 }
+
+func Test_Nacos_UserConf(t *testing.T) {
+	// 模拟设置环境变量
+	os.Setenv("APP_NAME", "test_app")
+	os.Setenv("AITC_MODE", "dev")
+	os.Setenv("CONF_PATH", "./")
+
+	os.Setenv("NACOS_SCHEME", "http")
+	os.Setenv("NACOS_CONTEXT", "/nacos")
+	os.Setenv("NACOS_IPADDR", "nacos.aidi-dev.hobot.cc")
+	os.Setenv("NACOS_PORT", "80")
+	env.Init()
+	nacos.Init("test", "DEFAULT_GROUP", "test", "config", &conf)
+	//for {
+	//	fmt.Println(conf)
+	//
+	//	fmt.Println(nacos.Get("name"))
+	//	fmt.Println(nacos.Get("sec.dary"))
+	//
+	//	time.Sleep(time.Second * 5)
+	//}
+}

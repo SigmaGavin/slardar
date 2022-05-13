@@ -9,6 +9,7 @@ package env
 import (
 	"log"
 	"os"
+	"strconv"
 	"sync"
 )
 
@@ -24,12 +25,16 @@ const (
 	SaasTestMode                // 公有云测试环境
 	SaasProdMode                // 公有云线上环境
 
-	EnvAppName     = "APP_NAME"
-	EnvRunMode     = "AITC_MODE"
-	EnvConfPath    = "CONF_PATH"
-	TraceAgent     = "JAEGER_TRACE_AGENT"
-	TraceSampler   = "JAEGER_TRACE_SAMPLER"
-	EnvClusterName = "CLUSTER_NAME"
+	AppName         = "APP_NAME"
+	APPAITCMode     = "AITC_MODE"
+	APPConfPath     = "CONF_PATH"
+	APPTraceAgent   = "JAEGER_TRACE_AGENT"
+	APPTraceSampler = "JAEGER_TRACE_SAMPLER"
+	APPClusterName  = "CLUSTER_NAME"
+	APPNacosScheme  = "NACOS_SCHEME"
+	APPNacosContext = "NACOS_CONTEXT"
+	APPNacosIPAddr  = "NACOS_IPADDR"
+	APPNacosPort    = "NACOS_PORT"
 )
 
 var runModeMap = map[string]RunMode{
@@ -55,6 +60,8 @@ var runModelString = map[RunMode]string{
 	SaasProdMode: "saas-prod",
 }
 
+var useUserNacosConf = true
+
 var (
 	// ServiceName 服务的名称，全PDT唯一,对应环境变量APP_NAME
 	ServiceName string
@@ -66,6 +73,14 @@ var (
 	ClusterName string
 	// InstanceID 机器的host name
 	InstanceID string
+	// NacosScheme nacos的http协议
+	NacosScheme string
+	// NacosContext nacos的context
+	NacosContext string
+	// NacosIPAddr nacos服务的IP地址
+	NacosIPAddr string
+	// NacosPort nacos服务的端口
+	NacosPort int
 )
 
 var once = &sync.Once{}
@@ -79,11 +94,11 @@ func Init() {
 }
 
 func getDefaultConfFromEnv() {
-	ServiceName = os.Getenv(EnvAppName)
+	ServiceName = os.Getenv(AppName)
 	if ServiceName == "" {
 		log.Fatal("empty app name")
 	}
-	runEnv := os.Getenv(EnvRunMode)
+	runEnv := os.Getenv(APPAITCMode)
 	if runEnv == "" {
 		log.Fatal("empty run mode")
 	}
@@ -92,7 +107,7 @@ func getDefaultConfFromEnv() {
 		log.Fatal("invalid run mode")
 	}
 	ServiceMode = runMode
-	ConfPath = os.Getenv(EnvConfPath)
+	ConfPath = os.Getenv(APPConfPath)
 	if ConfPath == "" {
 		confPath, err := os.Getwd()
 		if err != nil {
@@ -101,7 +116,7 @@ func getDefaultConfFromEnv() {
 		ConfPath = confPath
 	}
 
-	clusterName := os.Getenv(EnvClusterName)
+	clusterName := os.Getenv(APPClusterName)
 	if clusterName == "" {
 		log.Println("env CLUSTER_NAME is empty, use default idc")
 		clusterName = "idc"
@@ -109,9 +124,30 @@ func getDefaultConfFromEnv() {
 	ClusterName = clusterName
 
 	InstanceID, _ = os.Hostname()
+
+	NacosScheme = os.Getenv(APPNacosScheme)
+	if NacosScheme == "" {
+		log.Println("env NACOS_SCHEME is empty, use default conf")
+		useUserNacosConf = false
+	} else {
+		log.Println("env NACOS_SCHEME is not empty, use user defined conf")
+		NacosContext = os.Getenv(APPNacosContext)
+		NacosIPAddr = os.Getenv(APPNacosIPAddr)
+		nacosPort := os.Getenv(APPNacosPort)
+		nacosPortInt, err := strconv.Atoi(nacosPort)
+		if err != nil {
+			log.Fatalf("env NACOS_PORT: %s invalid", nacosPort)
+		}
+		NacosPort = nacosPortInt
+	}
 }
 
 // GetDeployEnv 获取机器的环境
 func GetDeployEnv(mode RunMode) string {
 	return runModelString[mode]
+}
+
+// UseUserNacosConf 是否获取用户通过环境变量指定的nacos地址
+func UseUserNacosConf() bool {
+	return useUserNacosConf
 }

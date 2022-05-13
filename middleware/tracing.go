@@ -29,8 +29,8 @@ var traceCloser io.Closer
 
 func init() {
 	var reporter jaeger.Reporter
-	agent := os.Getenv(env.TraceAgent)
-	serviceName := os.Getenv(env.EnvAppName)
+	agent := os.Getenv(env.APPTraceAgent)
+	serviceName := os.Getenv(env.AppName)
 	if agent == "" || serviceName == "" {
 		reporter = jaeger.NewNullReporter()
 	} else {
@@ -41,7 +41,7 @@ func init() {
 	}
 
 	samp := 0.0
-	if samplerConfig := os.Getenv(env.TraceSampler); samplerConfig != "" {
+	if samplerConfig := os.Getenv(env.APPTraceSampler); samplerConfig != "" {
 		samp, _ = strconv.ParseFloat(samplerConfig, 64)
 	}
 	sampler, _ := jaeger.NewProbabilisticSampler(samp)
