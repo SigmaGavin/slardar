@@ -9,6 +9,7 @@ require (
 	github.com/elazarl/goproxy v0.0.0-20211114080932-d06c3be7c11b // indirect
 	github.com/emicklei/proto v1.9.2
 	github.com/gin-gonic/gin v1.7.7
+	github.com/globocom/mongo-go-prometheus v0.1.1
 	github.com/go-sql-driver/mysql v1.5.0
 	github.com/jmoiron/sqlx v1.3.4
 	github.com/nacos-group/nacos-sdk-go v1.0.9

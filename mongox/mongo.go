@@ -5,6 +5,7 @@ import (
 	"strings"
 	"sync"
 
+	mongoprom "github.com/globocom/mongo-go-prometheus"
 	"gitlab.hobot.cc/aidi/slardar/log"
 	"gitlab.hobot.cc/aidi/slardar/nacos"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -17,6 +18,7 @@ import (
 type ObjectID primitive.ObjectID
 
 var (
+	// ErrNotFound 未查询到记录
 	ErrNotFound = mongo.ErrNoDocuments
 )
 
@@ -60,8 +62,16 @@ func Get(ctx context.Context, name string, opts ...*options.DatabaseOptions) *DB
 		// uri格式参照
 		// mongodb://[username:password@]host1[:port1][,...hostN[:portN]][/[defaultauthdb][?options]]
 		uri := nacos.GetString(strings.ToUpper("MONGO_" + name + "_DSN"))
+		dbName := nacos.GetString(strings.ToUpper("MONGO_" + name + "_DB"))
 
-		clientOptions := options.Client().ApplyURI(uri)
+		// metrics: https://github.com/globocom/mongo-go-prometheus
+		monitor := mongoprom.NewCommandMonitor(
+			mongoprom.WithInstanceName(dbName),
+			mongoprom.WithNamespace(name),
+			mongoprom.WithDurationBuckets([]float64{.005, .01, .025, .05, .1, .25, .5, 1}),
+		)
+
+		clientOptions := options.Client().ApplyURI(uri).SetMonitor(monitor)
 		client, err := mongo.Connect(ctx, clientOptions)
 		if err != nil {
 			return nil, err
@@ -72,8 +82,6 @@ func Get(ctx context.Context, name string, opts ...*options.DatabaseOptions) *DB
 			return nil, err
 		}
 
-		// TODO 指标监控
-		dbName := nacos.GetString(strings.ToUpper("MONGO_" + name + "_DB"))
 		conn := client.Database(dbName, opts...)
 		db := &DB{
 			instance: conn,

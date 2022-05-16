@@ -4,7 +4,7 @@
 * 支持多`mongo`实例
 * 记录`mongo`增删改查操作的日志和`cost`耗时
 * 上报`opentracing`追踪数据
-* 汇总`prometheus`监控指标(TODO: 添加连接池`metrics`)
+* 汇总`prometheus`监控指标
 
 ### 使用前需知:
 1. 本`api`没有提供创建文档，索引等`DDL`命令，所有数据库变更请和`DBA`沟通之后，由`DBA`/运维操作
