@@ -5,10 +5,10 @@ import (
 	"strings"
 	"sync"
 
-	mongoprom "github.com/globocom/mongo-go-prometheus"
 	"gitlab.hobot.cc/aidi/slardar/log"
 	"gitlab.hobot.cc/aidi/slardar/nacos"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/event"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"go.mongodb.org/mongo-driver/mongo/readpref"
@@ -64,14 +64,28 @@ func Get(ctx context.Context, name string, opts ...*options.DatabaseOptions) *DB
 		uri := nacos.GetString(strings.ToUpper("MONGO_" + name + "_DSN"))
 		dbName := nacos.GetString(strings.ToUpper("MONGO_" + name + "_DB"))
 
-		// metrics: https://github.com/globocom/mongo-go-prometheus
-		monitor := mongoprom.NewCommandMonitor(
-			mongoprom.WithInstanceName(dbName),
-			mongoprom.WithNamespace(name),
-			mongoprom.WithDurationBuckets([]float64{.005, .01, .025, .05, .1, .25, .5, 1}),
-		)
+		// 连接池监控: https://github.com/mongodb/mongo-go-driver/blob/master/event/doc.go#L26
+		var connsCheckedOut int
+		poolMonitor := &event.PoolMonitor{
+			Event: func(evt *event.PoolEvent) {
+				switch evt.Type {
+				case event.GetSucceeded:
+					connsCheckedOut++
+				case event.ConnectionReturned:
+					connsCheckedOut--
+				}
+			},
+		}
 
-		clientOptions := options.Client().ApplyURI(uri).SetMonitor(monitor)
+		// server monitor: https://github.com/mongodb/mongo-go-driver/blob/master/event/doc.go#L43
+		var heartbeatStarted []*event.ServerHeartbeatStartedEvent
+		svrMonitor := &event.ServerMonitor{
+			ServerHeartbeatStarted: func(e *event.ServerHeartbeatStartedEvent) {
+				heartbeatStarted = append(heartbeatStarted, e)
+			},
+		}
+
+		clientOptions := options.Client().ApplyURI(uri).SetPoolMonitor(poolMonitor).SetServerMonitor(svrMonitor)
 		client, err := mongo.Connect(ctx, clientOptions)
 		if err != nil {
 			return nil, err
