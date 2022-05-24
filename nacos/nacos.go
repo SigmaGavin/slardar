@@ -20,6 +20,19 @@ import (
 	"gopkg.in/yaml.v2"
 )
 
+const (
+	// typeOfYAML yaml类型配置文件
+	typeOfYAML = "yaml"
+	// typeOfJSON json类型配置文件
+	typeOfJSON = "json"
+	// typeOfTOML toml类型配置文件
+	typeOfTOML = "toml"
+
+	yamlConfigSuffix = ".yaml"
+	jsonConfigSuffix = ".json"
+	tomlConfigSuffix = ".toml"
+)
+
 var (
 	DevSC = constant.ServerConfig{
 		Scheme:      "http",
@@ -73,6 +86,7 @@ var v *viper.Viper
 // namespace、group和dataID分别为nacos中配置所在的命名空间、组和配置集唯一标识
 // fileName为从nacos同步到本地的配置文件名称，不包含文件后缀，只支持yaml格式
 // conf为自定义的配置对象的指针
+// 当配置格式是yaml格式时，传入conf对象会自动映射，如果是其他格式改对象可以不传(nil)
 func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 	if env.ServiceMode == env.LocalMode {
 		return
@@ -123,14 +137,25 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		log.Fatal("get nacos config error: " + err.Error())
 	}
 
+	configType := typeOfYAML // 默认yaml格式文件
+	configSuffix := yamlConfigSuffix
+	switch {
+	case strings.HasSuffix(dataID, typeOfJSON):
+		configType = typeOfJSON
+		configSuffix = jsonConfigSuffix
+	case strings.HasSuffix(dataID, typeOfTOML):
+		configType = typeOfTOML
+		configSuffix = tomlConfigSuffix
+	}
+
 	// 同步到本地配置文件，并使用viper开启file watch
-	err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+".yaml"), []byte(content), 0644)
+	err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+configSuffix), []byte(content), 0644)
 	if err != nil {
 		log.Fatal("write config file error: " + err.Error())
 	}
 	v = viper.New()
 	v.SetConfigName(fileName)
-	v.SetConfigType("yaml")
+	v.SetConfigType(configType)
 	v.AddConfigPath(env.ConfPath)
 	if err = v.ReadInConfig(); err != nil {
 		log.Fatal("viper read config error: " + err.Error())
@@ -139,7 +164,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 	v.WatchConfig()
 
 	// 将配置文件内容反序列化到配置对象中
-	if conf != nil {
+	if conf != nil && configType == typeOfYAML {
 		err = yaml.Unmarshal([]byte(content), conf)
 		if err != nil {
 			log.Fatal("yaml unmarshall error: " + err.Error())
@@ -163,11 +188,11 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				return
 			}
 
-			err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+".yaml"), []byte(data), 0644)
+			err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+configSuffix), []byte(data), 0644)
 			if err != nil {
 				log.Fatal("write config file error: " + err.Error())
 			}
-			if conf != nil {
+			if conf != nil && configType == typeOfYAML {
 				err = yaml.Unmarshal([]byte(data), conf)
 				if err != nil {
 					log.Fatal("yaml unmarshall error: " + err.Error())
