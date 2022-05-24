@@ -1,0 +1,73 @@
+groups:
+- name: dap
+  rules:
+  - alert: dap-up
+    expr: up{job="dap"} == 0
+    for: 1m
+    labels:
+      severity: critical
+      team: dap
+      env: production
+    annotations:
+      summary: "{{ $labels.job }} down"
+      description: "{{ $labels.instance }} 已停止运行超过 1m"
+  - alert: dap-qps
+    expr: sum by(instance)(rate(dap_gin_request_total[1m])) > 500
+    for: 1m
+    labels:
+      severity: warning
+      team: dap
+      env: production
+    annotations:
+      summary: "{{ $labels.job }} qps high"
+      description: "{{ $labels.instance }} qps超过 500 VALUE = {{ $value }} LABELS = {{ $labels }}"
+  - alert: dap-latency
+    expr: histogram_quantile(0.99, sum (rate(dap_gin_request_duration_bucket[1m])) by (le, instance)) > 3
+    for: 30s
+    labels:
+      severity: critical
+      team: dap
+      env: production
+    annotations:
+      summary: "{{ $labels.job }} latency high"
+      description: "{{ $labels.instance }} p99 latency is higher than 3 seconds VALUE = {{ $value }} LABELS = {{ $labels }}"
+  - alert: dap-goroutine
+    expr: go_goroutines{job="dap"} > 500
+    for: 30s
+    labels:
+      severity: warning
+      team: dap
+      env: product
+    annotations:
+      summary: "{{ $labels.job }} goroutine high"
+      description: "{{ $labels.instance }} goroutine数量超过 500 VALUE = {{ $value }} LABELS = {{ $labels }}"
+  - alert: dap-http-code
+    expr: sum(rate(dap_gin_request_total{code!="200"}[1m])) / sum(rate(dap_gin_request_total[1m])) * 100 > 10
+    for: 1m
+    labels:
+      severity: critical
+      team: dap
+      env: product
+    annotations:
+      summary: "{{ $labels.job }} high HTTP error rate"
+      description: "{{ $labels.instance }} too many HTTP requests with error status (> 10%) VALUE = {{ $value }} LABELS = {{ $labels }}"
+  - alert: dap-biz-code
+    expr: sum(rate(dap_biz_request_total{code!="0"}[1m])) / sum(rate(dap_biz_request_total[1m])) * 100 > 10
+    for: 1m
+    labels:
+      severity: critical
+      team: dap
+      env: product
+    annotations:
+      summary: "{{ $labels.job }} high biz error rate"
+      description: "{{ $labels.instance }} too many biz requests with error status (> 10%) VALUE = {{ $value }} LABELS = {{ $labels }}"
+  - alert: dap-mongo-error
+    expr: sum(rate(dap_mongo_query_total{result="error"}[1m])) / sum(rate(dap_mongo_query_total[1m])) * 100 > 10
+    for: 1m
+    labels:
+      severity: critical
+      team: dap
+      env: product
+    annotations:
+      summary: "{{ $labels.job }} high mongo error rate"
+      description: "{{ $labels.instance }} too many mongo requests with error status (> 10%) VALUE = {{ $value }} LABELS = {{ $labels }}"

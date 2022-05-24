@@ -5,6 +5,7 @@ go 1.16
 require (
 	github.com/HdrHistogram/hdrhistogram-go v1.1.2 // indirect
 	github.com/astaxie/beego v1.12.3
+	github.com/bits-and-blooms/bitset v1.2.2
 	github.com/dlmiddlecote/sqlstats v1.0.2
 	github.com/elazarl/goproxy v0.0.0-20211114080932-d06c3be7c11b // indirect
 	github.com/emicklei/proto v1.9.2
