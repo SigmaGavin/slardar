@@ -14,6 +14,7 @@ type Metric struct {
 	Name        string
 	Description string
 	Labels      []string
+	ConstLabels map[string]string
 	Buckets     []float64
 	Objectives  map[float64]float64
 

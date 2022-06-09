@@ -119,9 +119,10 @@ func (m *Monitor) AddRawMetric(name string, ty MetricType, metric prometheus.Col
 func counterHandler(metric *Metric) error {
 	metric.vec = prometheus.NewCounterVec(
 		prometheus.CounterOpts{
-			Namespace: metric.NameSpace,
-			Name:      metric.Name,
-			Help:      metric.Description,
+			Namespace:   metric.NameSpace,
+			Name:        metric.Name,
+			Help:        metric.Description,
+			ConstLabels: metric.ConstLabels,
 		},
 		metric.Labels,
 	)
@@ -131,9 +132,10 @@ func counterHandler(metric *Metric) error {
 func gaugeHandler(metric *Metric) error {
 	metric.vec = prometheus.NewGaugeVec(
 		prometheus.GaugeOpts{
-			Namespace: metric.NameSpace,
-			Name:      metric.Name,
-			Help:      metric.Description,
+			Namespace:   metric.NameSpace,
+			Name:        metric.Name,
+			Help:        metric.Description,
+			ConstLabels: metric.ConstLabels,
 		},
 		metric.Labels,
 	)
@@ -146,10 +148,11 @@ func histogramHandler(metric *Metric) error {
 	}
 	metric.vec = prometheus.NewHistogramVec(
 		prometheus.HistogramOpts{
-			Namespace: metric.NameSpace,
-			Name:      metric.Name,
-			Help:      metric.Description,
-			Buckets:   metric.Buckets,
+			Namespace:   metric.NameSpace,
+			Name:        metric.Name,
+			Help:        metric.Description,
+			Buckets:     metric.Buckets,
+			ConstLabels: metric.ConstLabels,
 		},
 		metric.Labels,
 	)
@@ -162,10 +165,11 @@ func summaryHandler(metric *Metric) error {
 	}
 	prometheus.NewSummaryVec(
 		prometheus.SummaryOpts{
-			Namespace:  metric.NameSpace,
-			Name:       metric.Name,
-			Help:       metric.Description,
-			Objectives: metric.Objectives,
+			Namespace:   metric.NameSpace,
+			Name:        metric.Name,
+			Help:        metric.Description,
+			Objectives:  metric.Objectives,
+			ConstLabels: metric.ConstLabels,
 		},
 		metric.Labels,
 	)
