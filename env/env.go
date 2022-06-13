@@ -81,6 +81,8 @@ var (
 	NacosIPAddr string
 	// NacosPort nacos服务的端口
 	NacosPort int
+	// Hostname 主机名
+	Hostname = "localhost"
 )
 
 var once = &sync.Once{}
@@ -94,6 +96,7 @@ func Init() {
 }
 
 func getDefaultConfFromEnv() {
+	Hostname, _ = os.Hostname()
 	ServiceName = os.Getenv(AppName)
 	if ServiceName == "" {
 		log.Fatal("empty app name")
