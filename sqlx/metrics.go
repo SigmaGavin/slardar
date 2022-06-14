@@ -2,17 +2,19 @@ package sqlx
 
 import (
 	"github.com/prometheus/client_golang/prometheus"
+	"gitlab.hobot.cc/aidi/slardar/env"
 )
 
 var defBuckets = []float64{.005, .01, .025, .05, .1, .25, .5, 1}
 
 // sqlDurations 上报prometheus
 var sqlDurations = prometheus.NewHistogramVec(prometheus.HistogramOpts{
-	Namespace: "aidi",
-	Subsystem: "sqlx",
-	Name:      "sql_durations_seconds",
-	Help:      "sql latency distributions",
-	Buckets:   defBuckets,
+	Namespace:   "aidi",
+	Subsystem:   "sqlx",
+	Name:        "sql_durations_seconds",
+	Help:        "sql latency distributions",
+	Buckets:     defBuckets,
+	ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
 }, []string{"db_name", "table", "cmd"})
 
 func init() {

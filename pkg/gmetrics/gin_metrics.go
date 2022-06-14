@@ -2,7 +2,6 @@ package gmetrics
 
 import (
 	"net/http"
-	"os"
 	"strconv"
 	"time"
 
@@ -33,7 +32,7 @@ func (m *Monitor) initGinMetrics() (err error) {
 		Name:        metricRequestUV,
 		Description: "all the server received ip num.",
 		Labels:      []string{"host"},
-		ConstLabels: map[string]string{"app": os.Getenv(env.AppName)},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
 	})
 	if err != nil {
 		return err
@@ -45,7 +44,7 @@ func (m *Monitor) initGinMetrics() (err error) {
 		Name:        metricRequestTotal,
 		Description: "all the server received request num with every uri.",
 		Labels:      []string{"uri", "method", "code"},
-		ConstLabels: map[string]string{"app": os.Getenv(env.AppName)},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
 	})
 	if err != nil {
 		return err
@@ -57,7 +56,7 @@ func (m *Monitor) initGinMetrics() (err error) {
 		Name:        metricRequestBody,
 		Description: "the server received request body size, unit byte",
 		Labels:      nil,
-		ConstLabels: map[string]string{"app": os.Getenv(env.AppName)},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
 	})
 	if err != nil {
 		return err
@@ -69,7 +68,7 @@ func (m *Monitor) initGinMetrics() (err error) {
 		Name:        metricResponseBody,
 		Description: "the server send response body size, unit byte",
 		Labels:      nil,
-		ConstLabels: map[string]string{"app": os.Getenv(env.AppName)},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
 	})
 	if err != nil {
 		return err
@@ -82,7 +81,7 @@ func (m *Monitor) initGinMetrics() (err error) {
 		Description: "the time server took to handle the request.",
 		Labels:      []string{"uri", "method"},
 		Buckets:     m.opt.reqDuration,
-		ConstLabels: map[string]string{"app": os.Getenv(env.AppName)},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
 	})
 	if err != nil {
 		return err
