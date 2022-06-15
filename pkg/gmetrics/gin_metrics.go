@@ -2,12 +2,27 @@ package gmetrics
 
 import (
 	"net/http"
+	"os"
 	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"gitlab.hobot.cc/aidi/slardar/codecx"
 	"gitlab.hobot.cc/aidi/slardar/env"
+)
+
+// https://www.socketloop.com/tutorials/golang-how-to-declare-kilobyte-megabyte-gigabyte-terabyte-and-so-on
+const (
+	_         = iota // ignore first value by assigning to blank identifier
+	KB uint64 = 1 << (10 * iota)
+	MB
+	GB
+	TB
+	PB
+	EB
+	// ZB
+	// YB
 )
 
 // Use set gin metrics middleware
@@ -86,6 +101,70 @@ func (m *Monitor) initGinMetrics() (err error) {
 	if err != nil {
 		return err
 	}
+
+	err = m.AddMetric(&Metric{
+		Type:        Gauge,
+		NameSpace:   m.nameSpace,
+		Name:        metricServerHost,
+		Description: "Server or member ID in hexadecimal format. 1 for 'server_id' label with current ID.",
+		Labels:      []string{"server_id", "hash"},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
+	})
+	if err != nil {
+		return err
+	}
+
+	// 注意cpu/mem是根据环境变量拿的，需要在deployment.yaml中先配置
+	// - name: CPU_LIMIT
+	//     valueFrom:
+	//       resourceFieldRef:
+	//         resource: limits.cpu
+	err = m.AddMetric(&Metric{
+		Type:        Gauge,
+		NameSpace:   m.nameSpace,
+		Name:        metricServerCPU,
+		Description: "Get server core",
+		Labels:      []string{"server_id"},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
+	})
+	if err != nil {
+		return err
+	}
+
+	// 注意cpu/mem是根据环境变量拿的，需要在deployment.yaml中先配置
+	// - name: MEM_LIMIT
+	//     valueFrom:
+	//       resourceFieldRef:
+	//         resource: limits.memory
+	err = m.AddMetric(&Metric{
+		Type:        Gauge,
+		NameSpace:   m.nameSpace,
+		Name:        metricServerMem,
+		Description: "Get server mem",
+		Labels:      []string{"server_id"},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
+	})
+	if err != nil {
+		return err
+	}
+
+	err = m.AddMetric(&Metric{
+		Type:        Gauge,
+		NameSpace:   m.nameSpace,
+		Name:        metricServerStorage,
+		Description: "Get server storage",
+		Labels:      []string{"server_id"},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
+	})
+	if err != nil {
+		return err
+	}
+
+	cpu, mem := getDockerResource()
+	m.GetMetric(metricServerHost).Set([]string{env.Hostname, codecx.MD5(env.Hostname)}, 1)
+	m.GetMetric(metricServerCPU).Set([]string{env.Hostname}, float64(cpu))
+	m.GetMetric(metricServerMem).Set([]string{env.Hostname}, float64(mem))
+	// m.GetMetric(metricServerStorage).Set([]string{env.Hostname}, 10) // TODO add storage
 
 	return nil
 }
@@ -168,4 +247,14 @@ func computeApproximateRequestSize(r *http.Request) float64 {
 		s += int(r.ContentLength)
 	}
 	return float64(s)
+}
+
+// getDockerResource 获取虚拟机的cpu和内存信息
+// cpu: 核数    mem: GB
+func getDockerResource() (cpu int, mem int) {
+	cpu, _ = strconv.Atoi(os.Getenv("CPU_LIMIT"))
+
+	m, _ := strconv.ParseUint(os.Getenv("MEM_LIMIT"), 10, 64)
+	mem = int(m / GB)
+	return
 }

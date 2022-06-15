@@ -22,6 +22,10 @@ const (
 	metricRequestBody     = "gin_request_body_total"
 	metricResponseBody    = "gin_response_body_total"
 	metricRequestDuration = "gin_request_duration"
+	metricServerHost      = "server_host"
+	metricServerCPU       = "server_cpu"
+	metricServerMem       = "server_mem"
+	metricServerStorage   = "server_storage"
 )
 
 var (
