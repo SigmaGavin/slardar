@@ -1,0 +1,429 @@
+package redis
+
+import (
+	"context"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/gomodule/redigo/redis"
+	opentracing "github.com/opentracing/opentracing-go"
+	"github.com/opentracing/opentracing-go/ext"
+	"gitlab.hobot.cc/aidi/slardar/log"
+	"gitlab.hobot.cc/aidi/slardar/nacos"
+	"golang.org/x/sync/singleflight"
+)
+
+// redis redigo库的封装
+// 支持多个redis集群，根据name选取
+// 所有redis操作需要传递ctx参数，支持超时控制?
+// 支持opentracing
+// 支持metrics上报prometheus
+// TODO 支持 zset 操作
+
+// Client redis client 封装
+type Client struct {
+	pool *redis.Pool
+	name string
+}
+
+// Option 获取redis配置
+type Option struct {
+	Addr     string
+	Password string
+	DB       int32
+	Mode     string
+}
+
+var clients = make(map[string]*Client, 16)
+var lock = sync.RWMutex{}
+var sf = singleflight.Group{}
+
+// Get 获取指定
+func Get(name string) (conn *Client) {
+	lock.RLock()
+	conn = clients[name]
+	lock.RUnlock()
+
+	if conn != nil {
+		return
+	}
+
+	name = strings.ToLower(name)
+	opt := option{
+		addr:     nacos.GetString("redis." + name + ".addr"),
+		password: nacos.GetString("redis." + name + ".password"),
+		db:       nacos.GetInt32("redis." + name + ".db"),
+		mode:     nacos.GetString("redis." + name + ".mode"),
+
+		maxActive:   50,                // 连接池最大连接数  n * 实例数 <= 1w
+		maxIdle:     20,                // 最大空闲连接数
+		MaxLifetime: 120 * time.Second, // 连接存活最长时间
+		IdleTimeout: 60 * time.Second,  // 空闲连接存活时长
+	}
+
+	v, _, _ := sf.Do("", func() (interface{}, error) {
+		pool, err := newPool(opt)
+		if err != nil {
+			return nil, err
+		}
+
+		c := &Client{
+			pool: pool,
+			name: name,
+		}
+		clients[name] = c
+
+		return c, nil
+	})
+
+	return v.(*Client)
+}
+
+// IsCacheMiss 判断是否存在该缓存
+func IsCacheMiss(err error) bool {
+	return err == redis.ErrNil
+}
+
+// Get 查询单个缓存
+func (c *Client) Get(ctx context.Context, key string) (value string, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "Get")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] Get %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Get").Observe(duration.Seconds())
+	}()
+
+	value, err = redis.String(conn.Do("GET", key))
+	return
+}
+
+// Set 设置单个缓存
+func (c *Client) Set(ctx context.Context, key, value string) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "Set")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] Set %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Set").Observe(duration.Seconds())
+	}()
+
+	_, err = redis.String(conn.Do("SET", key, value))
+	return
+}
+
+// SetPx 设置缓存和时间，毫秒
+// SET ... PX 设置键的过期时间为 millisecond 毫秒
+// SET ... EX 设置键的过期时间为 second 秒
+func (c *Client) SetPx(ctx context.Context, key string, value string, expire int32) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "SetPx")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] SetPx %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Set").Observe(duration.Seconds())
+	}()
+
+	_, err = redis.String(conn.Do("SET", key, value, "PX", expire))
+	return
+}
+
+// SetNx 如果key不存在，则将value写入, 同时设置key的超时时间(毫秒)
+// 返回是否写入成功
+func (c *Client) SetNx(ctx context.Context, key string, value string, expire int32) (success bool, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "SetNx")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] SetNx %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Set").Observe(duration.Seconds())
+	}()
+
+	_, err = redis.String(conn.Do("SET", key, value, "PX", expire, "NX"))
+	if err == nil {
+		success = true
+	}
+
+	if err == redis.ErrNil {
+		// 已存在，写入失败，success默认值是false
+		err = nil
+	}
+
+	return
+}
+
+// Del 删除指定key
+func (c *Client) Del(ctx context.Context, key string) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "Del")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] Del %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Del").Observe(duration.Seconds())
+	}()
+
+	_, err = conn.Do("DEL", key)
+	return
+}
+
+// HSet 设置 hash set 中的 kv
+func (c *Client) HSet(ctx context.Context, hashKey, key, value string) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "HSet")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", hashKey)
+
+	log.Get(ctx).Debugf("[Redis:%s] HSet %s:%s", c.name, hashKey, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "HSet").Observe(duration.Seconds())
+	}()
+
+	_, err = conn.Do("HSET", hashKey, key, value)
+	return
+}
+
+// HGet 获取 hash set 中指定的 key
+func (c *Client) HGet(ctx context.Context, hashKey, key string) (value string, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "HGet")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", hashKey)
+
+	log.Get(ctx).Debugf("[Redis:%s] HGet %s:%s", c.name, hashKey, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "HGet").Observe(duration.Seconds())
+	}()
+
+	value, err = redis.String(conn.Do("HGET", hashKey, key))
+	return
+}
+
+// HDel 删除 hash set 中指定的 key
+func (c *Client) HDel(ctx context.Context, hashKey, key string) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "HDel")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", hashKey)
+
+	log.Get(ctx).Debugf("[Redis:%s] HDel %s:%s", c.name, hashKey, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "HDel").Observe(duration.Seconds())
+	}()
+
+	_, err = conn.Do("HDEL", hashKey, key)
+	return
+}
+
+// HGetAll 获取 hash set 中所有的 kv
+func (c *Client) HGetAll(ctx context.Context, hashKey string) (list map[string]string, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "HGetAll")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", hashKey)
+
+	log.Get(ctx).Debugf("[Redis:%s] HGetAll %s", c.name, hashKey)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "HGetAll").Observe(duration.Seconds())
+	}()
+
+	list, err = redis.StringMap(conn.Do("HGETALL", hashKey))
+	return
+}
+
+// Expire 设置过期时间，单位：秒
+func (c *Client) Expire(ctx context.Context, key string, ttl int32) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "Expire")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] Expire %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Expire").Observe(duration.Seconds())
+	}()
+
+	_, err = conn.Do("EXPIRE", key, ttl)
+	return
+}
+
+// TTL 获取ttl
+func (c *Client) TTL(ctx context.Context, key string) (ttl int, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "TTL")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] TTL %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "TTL").Observe(duration.Seconds())
+	}()
+
+	ttl, err = redis.Int(conn.Do("TTL", key))
+	return
+}
+
+// Eval 运行脚本
+func (c *Client) Eval(ctx context.Context, script string, keys []string, argvs ...interface{}) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "Eval")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.script", script)
+
+	log.Get(ctx).Debugf("[Redis:%s] TTL %s", c.name, script)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Eval").Observe(duration.Seconds())
+	}()
+
+	args := make([]interface{}, 0, len(keys)+len(argvs))
+	for _, v := range keys {
+		argvs = append(argvs, v)
+	}
+	args = append(args, argvs...)
+
+	// eval 返回值有多种
+	_, err = conn.Do("EVAL", script, len(keys), args)
+	return
+}
+
+// Incr 对指定的key增加一个数值
+func (c *Client) Incr(ctx context.Context, key string, value int32) (result int32, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "Incr")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] incr %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Incr").Observe(duration.Seconds())
+	}()
+
+	reply, err := redis.Int64(conn.Do("INCRBY", key, value))
+	result = int32(reply)
+	return
+}
+
+// Decr 对指定的key减去一个数值
+func (c *Client) Decr(ctx context.Context, key string, value int32) (result int32, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "Decr")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] decr %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Decr").Observe(duration.Seconds())
+	}()
+
+	reply, err := redis.Int64(conn.Do("DECRBY", key, value))
+	result = int32(reply)
+	return
+}
