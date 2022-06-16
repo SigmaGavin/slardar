@@ -6,7 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gomodule/redigo/redis"
+	"github.com/go-redsync/redsync"
+	"github.com/opencensus-integrations/redigo/redis"
 	opentracing "github.com/opentracing/opentracing-go"
 	"github.com/opentracing/opentracing-go/ext"
 	"gitlab.hobot.cc/aidi/slardar/log"
@@ -39,6 +40,48 @@ var clients = make(map[string]*Client, 16)
 var lock = sync.RWMutex{}
 var sf = singleflight.Group{}
 
+var syncLock = sync.RWMutex{}
+var syncs = make(map[string]*redsync.Redsync, 10)
+
+// GetSync 获取分布式锁
+// TODO: 这里维护了2个同样的连接池，需要合并一个
+func GetSync(name string) (lock *redsync.Redsync) {
+	syncLock.RLock()
+	lock = syncs[name]
+	syncLock.RUnlock()
+
+	if lock != nil {
+		return
+	}
+
+	name = strings.ToLower(name)
+	opt := option{
+		addr:     nacos.GetString("redis." + name + ".addr"),
+		password: nacos.GetString("redis." + name + ".password"),
+		db:       nacos.GetInt32("redis." + name + ".db"),
+		mode:     nacos.GetString("redis." + name + ".mode"),
+
+		maxActive:   50,                // 连接池最大连接数  n * 实例数 <= 1w
+		maxIdle:     20,                // 最大空闲连接数
+		MaxLifetime: 120 * time.Second, // 连接存活最长时间
+		IdleTimeout: 60 * time.Second,  // 空闲连接存活时长
+	}
+
+	v, _, _ := sf.Do("pool", func() (interface{}, error) {
+		pool, err := newPool(opt)
+		if err != nil {
+			return nil, err
+		}
+
+		lock := redsync.New([]redsync.Pool{pool})
+		syncs[name] = lock
+
+		return lock, nil
+	})
+
+	return v.(*redsync.Redsync)
+}
+
 // Get 获取指定
 func Get(name string) (conn *Client) {
 	lock.RLock()
@@ -69,7 +112,7 @@ func Get(name string) (conn *Client) {
 		}
 
 		c := &Client{
-			pool: pool,
+			pool: pool.pool,
 			name: name,
 		}
 		clients[name] = c

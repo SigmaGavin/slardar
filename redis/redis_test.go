@@ -4,7 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/gomodule/redigo/redis"
+	"gitlab.hobot.cc/aidi/slardar/env"
+
+	"github.com/opencensus-integrations/redigo/redis"
 	"github.com/rafaeljusto/redigomock"
 	"github.com/stretchr/testify/assert"
 	"gitlab.hobot.cc/aidi/slardar/log"
@@ -107,7 +109,10 @@ func TestClient_Incr(t *testing.T) {
 
 func TestGet(t *testing.T) {
 	config := struct{}{}
-	nacos.Init("", "", "", "", &config)
+	// 需要先配置环境变量
+	// APP_NAME/AITC_MODE/CONF_PATH
+	env.Init()
+	nacos.Init("model", "DEFAULT_GROUP", "aidi.olympus", "config", &config)
 	log.Init()
 
 	conn := Get("default")

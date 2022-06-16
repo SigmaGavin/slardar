@@ -5,7 +5,8 @@ import (
 	"time"
 
 	"github.com/FZambia/sentinel"
-	"github.com/gomodule/redigo/redis"
+	redisx "github.com/gomodule/redigo/redis"
+	"github.com/opencensus-integrations/redigo/redis"
 )
 
 const (
@@ -26,9 +27,17 @@ type option struct {
 	IdleTimeout time.Duration
 }
 
+type Pool struct {
+	pool *redis.Pool
+}
+
+func (p Pool) Get() redisx.Conn {
+	return redisx.Conn(p.pool.Get())
+}
+
 // newPool 创建redis连接池
-func newPool(opt option) (pool *redis.Pool, err error) {
-	pool = &redis.Pool{
+func newPool(opt option) (p *Pool, err error) {
+	pool := &redis.Pool{
 		MaxActive:       int(opt.maxActive),
 		MaxIdle:         int(opt.maxIdle),
 		MaxConnLifetime: opt.MaxLifetime,
@@ -39,6 +48,8 @@ func newPool(opt option) (pool *redis.Pool, err error) {
 			return err
 		},
 	}
+
+	p = &Pool{pool: pool}
 	return
 }
 
@@ -57,7 +68,7 @@ func dial(opt option) (conn redis.Conn, err error) {
 		sntnl := &sentinel.Sentinel{
 			Addrs:      strings.Split(opt.addr, ","),
 			MasterName: "mymaster",
-			Dial: func(addr string) (redis.Conn, error) {
+			Dial: func(addr string) (redisx.Conn, error) {
 				timeout := 500 * time.Millisecond
 				opt := []redis.DialOption{
 					redis.DialConnectTimeout(timeout),
