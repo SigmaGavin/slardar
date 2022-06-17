@@ -11,6 +11,7 @@ require (
 	github.com/elazarl/goproxy v0.0.0-20211114080932-d06c3be7c11b // indirect
 	github.com/emicklei/proto v1.9.2
 	github.com/gin-gonic/gin v1.7.7
+	github.com/go-redsync/redsync v1.4.2
 	github.com/go-sql-driver/mysql v1.5.0
 	github.com/gomodule/redigo v2.0.0+incompatible
 	github.com/google/go-cmp v0.5.7 // indirect
