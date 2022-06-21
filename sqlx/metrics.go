@@ -1,6 +1,8 @@
 package sqlx
 
 import (
+	"os"
+
 	"github.com/prometheus/client_golang/prometheus"
 	"gitlab.hobot.cc/aidi/slardar/env"
 )
@@ -14,7 +16,7 @@ var sqlDurations = prometheus.NewHistogramVec(prometheus.HistogramOpts{
 	Name:        "sql_durations_seconds",
 	Help:        "sql latency distributions",
 	Buckets:     defBuckets,
-	ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
+	ConstLabels: map[string]string{"env": os.Getenv(env.APPAITCMode)},
 }, []string{"db_name", "table", "cmd"})
 
 func init() {

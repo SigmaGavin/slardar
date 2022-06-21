@@ -103,8 +103,9 @@ func getDefaultConfFromEnv() {
 	}
 	runEnv := os.Getenv(APPAITCMode)
 	if runEnv == "" {
-		log.Fatal("empty run mode")
+		runEnv = runModelString[DevMode]
 	}
+
 	runMode, ok := runModeMap[runEnv]
 	if !ok {
 		log.Fatal("invalid run mode")
