@@ -424,7 +424,7 @@ func (c *Client) Eval(ctx context.Context, script string, keys []string, argvs .
 }
 
 // Incr 对指定的key增加一个数值
-func (c *Client) Incr(ctx context.Context, key string, value int32) (result int32, err error) {
+func (c *Client) Incr(ctx context.Context, key string, value int64) (result int64, err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "Incr")
 	defer span.Finish()
 	span.SetTag(string(ext.Component), "redis")
@@ -442,13 +442,12 @@ func (c *Client) Incr(ctx context.Context, key string, value int32) (result int3
 		redisDurations.WithLabelValues(c.name, "Incr").Observe(duration.Seconds())
 	}()
 
-	reply, err := redis.Int64(conn.Do("INCRBY", key, value))
-	result = int32(reply)
+	result, err = redis.Int64(conn.Do("INCRBY", key, value))
 	return
 }
 
 // Decr 对指定的key减去一个数值
-func (c *Client) Decr(ctx context.Context, key string, value int32) (result int32, err error) {
+func (c *Client) Decr(ctx context.Context, key string, value int64) (result int64, err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "Decr")
 	defer span.Finish()
 	span.SetTag(string(ext.Component), "redis")
@@ -466,7 +465,6 @@ func (c *Client) Decr(ctx context.Context, key string, value int32) (result int3
 		redisDurations.WithLabelValues(c.name, "Decr").Observe(duration.Seconds())
 	}()
 
-	reply, err := redis.Int64(conn.Do("DECRBY", key, value))
-	result = int32(reply)
+	result, err = redis.Int64(conn.Do("DECRBY", key, value))
 	return
 }

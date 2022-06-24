@@ -1,6 +1,8 @@
 package redis
 
 import (
+	"os"
+
 	"github.com/prometheus/client_golang/prometheus"
 	"gitlab.hobot.cc/aidi/slardar/env"
 )
@@ -13,7 +15,7 @@ var redisDurations = prometheus.NewHistogramVec(prometheus.HistogramOpts{
 	Name:        "redis_durations_seconds",
 	Help:        "Redis latency distributions",
 	Buckets:     defBuckets,
-	ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
+	ConstLabels: map[string]string{"env": os.Getenv(env.APPAITCMode)},
 }, []string{"name", "cmd"})
 
 func init() {
