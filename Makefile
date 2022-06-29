@@ -20,7 +20,7 @@ test:
 	@${TEST_SHELL} test
 	@echo "go test finished"
 
-test-coverage:
+test_coverage:
 	@${TEST_SHELL} test_coverage
 	@echo "go test with coverage finished"
 
