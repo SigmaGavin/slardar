@@ -1,4 +1,4 @@
-package main
+package log
 
 import (
 	"context"
@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"gitlab.hobot.cc/aidi/slardar/env"
-	"gitlab.hobot.cc/aidi/slardar/log"
 )
 
 /*
@@ -22,10 +21,10 @@ func Test_Log(t *testing.T) {
 	os.Setenv("APP_NAME", "test_app")
 	os.Setenv("AITC_MODE", "dev")
 	env.Init()
-	log.Init()
+	Init()
 	// 打印普通日志
-	log.Get(context.TODO()).Debug("this is a debug message")
-	log.Get(context.TODO()).Debugf("this is a %s message", "debug")
+	Get(context.TODO()).Debug("this is a debug message")
+	Get(context.TODO()).Debugf("this is a %s message", "debug")
 	// 打印审计日志
-	log.GetAudit(context.TODO()).Debug("this is a audit log")
+	GetAudit(context.TODO()).Debug("this is a audit log")
 }
