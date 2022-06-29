@@ -18,7 +18,7 @@ var (
 	hSetKey = "TestClient_HGetAll_Func"
 
 	incrKey         = "TestClient_Incr_Func"
-	incrValue int32 = 1
+	incrValue int64 = 1
 )
 
 func getClient(name string) (client *Client) {
