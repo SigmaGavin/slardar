@@ -1,3 +1,5 @@
 .idea/
 /bin
 /vendor
+coverage.*
+nacos/config.toml

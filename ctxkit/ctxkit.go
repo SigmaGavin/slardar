@@ -36,11 +36,18 @@ func SetTraceID(ctx context.Context, traceID string) context.Context {
 	return context.WithValue(ctx, TraceIDKey, traceID)
 }
 
+// GetAccessIP 获取请求的ip
 func GetAccessIP(ctx context.Context) string {
 	ip, _ := ctx.Value(AccessIPKey).(string)
 	return ip
 }
 
+// SetAccessIP 设置请求的ip
+func SetAccessIP(ctx context.Context, ip string) context.Context {
+	return context.WithValue(ctx, AccessIPKey, ip)
+}
+
+// GetAccessUID 获取UID
 func GetAccessUID(ctx context.Context) int {
 	uid, _ := ctx.Value(AccessUIDKey).(int)
 	return uid
@@ -51,6 +58,7 @@ func SetAccessUID(ctx context.Context, uid int) context.Context {
 	return context.WithValue(ctx, AccessUIDKey, uid)
 }
 
+// GetAccessUName 获取用户名
 func GetAccessUName(ctx context.Context) string {
 	uname, _ := ctx.Value(AccessUNameKey).(string)
 	return uname
@@ -61,14 +69,26 @@ func SetAccessUName(ctx context.Context, name string) context.Context {
 	return context.WithValue(ctx, AccessUNameKey, name)
 }
 
+// GetAccessOUID 获取 ou id
 func GetAccessOUID(ctx context.Context) int {
 	oID, _ := ctx.Value(AccessOUIDKey).(int)
 	return oID
 }
 
+// SetAccessOUID 设置 ou id
+func SetAccessOUID(ctx context.Context, id int) context.Context {
+	return context.WithValue(ctx, AccessOUIDKey, id)
+}
+
+// GetAccessOUName 获取ou name
 func GetAccessOUName(ctx context.Context) string {
 	oName, _ := ctx.Value(AccessOUNameKey).(string)
 	return oName
+}
+
+// SetAccessOUName 设置ou name
+func SetAccessOUName(ctx context.Context, name string) context.Context {
+	return context.WithValue(ctx, AccessOUNameKey, name)
 }
 
 // SetTaskName 记录定时任务名称
