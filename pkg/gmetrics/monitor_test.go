@@ -65,12 +65,11 @@ func TestNewMonitor(t *testing.T) {
 func metrics(nameSpace string) (ms []*Metric) {
 	// 一些特定的业务请求
 	smt := &Metric{
-		Type:        Histogram,
+		Type:        Counter,
 		NameSpace:   nameSpace,
-		Name:        SmtRequest,
-		Description: "some special request.",
-		Labels:      []string{"type"},
-		Buckets:     defaultDuration,
+		Name:        ServerUpTime,
+		Description: "server up time(min).",
+		Labels:      nil,
 	}
 	ms = append(ms, smt)
 
