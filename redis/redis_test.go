@@ -117,6 +117,9 @@ func init() {
 }
 
 func TestClient_Expire(t *testing.T) {
+	if os.Getenv("TEST_REDIS") != "1" {
+		t.Skip()
+	}
 	conn := Get("default")
 	ctx := context.TODO()
 	key := "_test_key_2"
@@ -136,6 +139,9 @@ func TestClient_Expire(t *testing.T) {
 }
 
 func TestGet(t *testing.T) {
+	if os.Getenv("TEST_REDIS") != "1" {
+		t.Skip()
+	}
 	conn := Get("default")
 
 	ctx := context.TODO()

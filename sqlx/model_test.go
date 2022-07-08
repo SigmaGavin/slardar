@@ -3,6 +3,7 @@ package sqlx
 import (
 	"context"
 	"fmt"
+	"os"
 	"testing"
 	"time"
 
@@ -20,6 +21,9 @@ func MustExec(t *testing.T, db sqlx.Execer, prepare string) {
 // 查询case: [单行查询，多行查询]
 // 没有设置model时，使用类似原生driver函数，适用场景：连表查询
 func TestRawQueryX(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	ctx := context.TODO()
 	db := Get(ctx, "test")
 	MustExec(t, db, `CREATE TABLE t_user(
@@ -154,6 +158,9 @@ func TestRawQueryX(t *testing.T) {
 // TestRawExecX exec 相关case
 // 类似原生driver: [update, delete, insert]，使用场景：update的时候只更新部分字段
 func TestRawExecX(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	ctx := context.TODO()
 	db := Get(ctx, "test")
 	MustExec(t, db, `CREATE TABLE t_user(
@@ -209,6 +216,9 @@ func (j JobInfo) KeyName() string { return "id" }
 
 // TestModel orm 相关case
 func TestModel(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	ctx := context.TODO()
 	db := Get(ctx, "test")
 	MustExec(t, db, `CREATE TABLE t_job_info(
@@ -428,6 +438,9 @@ func (u user) KeyName() string {
 }
 
 func TestTxRollback(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	ctx := context.TODO()
 	db := Get(ctx, "test")
 	MustExec(t, db, `CREATE TABLE t_test_tx(
@@ -475,6 +488,9 @@ func TestTxRollback(t *testing.T) {
 }
 
 func TestTxCommit(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	ctx := context.TODO()
 	db := Get(ctx, "test")
 	MustExec(t, db, `CREATE TABLE t_test_tx(

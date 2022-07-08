@@ -28,6 +28,24 @@ func TestConvert(t *testing.T) {
 	}
 }
 
+func TestConvert_wrappers(t *testing.T) {
+	var (
+		cs = []Coordinate{
+			Coordinate{116.269936, 40.087017},
+			Coordinate{116.275992, 40.088249},
+		}
+		from, to = StandardGPS, StandardAmap
+	)
+	c := MustConvert(cs[0], from, to)
+	assert.False(t, c.IsZero())
+
+	_, err := BatchConvert(cs, from, to)
+	assert.Nil(t, err)
+
+	converted := MustBatchConvert(cs, from, to)
+	assert.NotEmpty(t, converted)
+}
+
 func pseudoCoordinate(i int) Coordinate {
 	// [-180, +180]
 	// [-90, +90]
@@ -43,6 +61,9 @@ func pseudoCoordinate(i int) Coordinate {
 
 // cpu: Intel(R) Core(TM) i7-10510U CPU @ 1.80GHz
 // 22923891	        50.15 ns/op	       2 B/op	       0 allocs/op
+//
+// Apple M1
+// 52726105	        22.40 ns/op	       2 B/op	       0 allocs/op
 func BenchmarkConvert_GPS2Amap(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		Convert(pseudoCoordinate(i), StandardGPS, StandardAmap)
@@ -51,6 +72,9 @@ func BenchmarkConvert_GPS2Amap(b *testing.B) {
 
 // cpu: Intel(R) Core(TM) i7-10510U CPU @ 1.80GHz
 // 12688838	        95.81 ns/op	       6 B/op	       0 allocs/op
+//
+// Apple M1
+// 20453688	        56.93 ns/op	       6 B/op	       0 allocs/op
 func BenchmarkConvert_Amap2GPS(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		Convert(pseudoCoordinate(i), StandardAmap, StandardGPS)

@@ -7,7 +7,11 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-GO111MODULE=on
+export GO111MODULE=on
+export TEST_MARIADB="1"
+export TEST_REDIS="1"
+export GOPROXY="https://goproxy.cn,direct"
+
 SLARDAR_HOME=$(
 	cd "$(dirname "${BASH_SOURCE[0]}")" &&
 		cd ../.. &&
@@ -35,7 +39,7 @@ function test() {
 
     # TODO 支持并发测试
     # 所有要跑单测的目录都会输出覆盖率到 coverage.out 文件中
-    GOPROXY="https://goproxy.cn,direct" go test -gcflags=-l -p 1 -coverprofile coverage.out $packages
+    go test -race -gcflags=-l -p 1 -coverprofile coverage.out $packages
     go tool cover -func=coverage.out
 }
 
@@ -58,7 +62,9 @@ function test_coverage() {
 
     # TODO 支持并发测试
     # 所有要跑单测的目录都会输出覆盖率到 coverage.out 文件中
-    GOPROXY="https://goproxy.cn,direct" go test -gcflags=-l -p 1 -coverprofile coverage.out $packages
+    # TODO: 使用共享的 Go Mod Cache
+    # GPFS: /gpfs-test/cicd/build_cache/auto/data-record
+    go test -race -gcflags=-l -p 1 -coverprofile coverage.out $packages
 
     # 输出覆盖率
     # go tool cover -html=coverage.out -o coverage.html
