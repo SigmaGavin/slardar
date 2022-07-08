@@ -8,7 +8,7 @@ GOBIN	:=	$(shell echo ${GOBIN} | cut -d':' -f1)
 GOPATH	:=	$(shell echo $(GOPATH) | cut -d':' -f1)
 BIN		:= 	""
 
-TEST_SHELL="./.build/test/test.sh"
+TEST_SHELL="./.gitlab/test/test.sh"
 
 default: clean
 
@@ -24,4 +24,4 @@ test_coverage:
 	@${TEST_SHELL} test_coverage
 	@echo "go test with coverage finished"
 
-.PHONY: clean test
+.PHONY: clean test test_coverage

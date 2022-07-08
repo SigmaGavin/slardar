@@ -2,3 +2,6 @@ slardar/codecx
 slardar/ctxkit
 slardar/env
 slardar/nacos
+slardar/sqlx
+slardar/redis
+slardar/pkg/gmetrics

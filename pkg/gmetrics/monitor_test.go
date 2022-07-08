@@ -1,11 +1,15 @@
 package gmetrics
 
 import (
+	"bufio"
 	"context"
 	"log"
+	"net"
 	"net/http"
 	"testing"
 	"time"
+
+	"gitlab.hobot.cc/aidi/slardar/env"
 
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus"
@@ -77,7 +81,7 @@ func metrics(nameSpace string) (ms []*Metric) {
 }
 
 func TestMonitor_GetMetric(t *testing.T) {
-	nameSpace := "test"
+	nameSpace := "test1"
 	got, err := NewMonitor(
 		nameSpace,          // 命名空间
 		metrics(nameSpace), // 自定义gin请求、db、cache等metrics
@@ -91,7 +95,7 @@ func TestMonitor_GetMetric(t *testing.T) {
 }
 
 func TestMonitor_GetRawMetric(t *testing.T) {
-	nameSpace := "test"
+	nameSpace := "test2"
 	got, err := NewMonitor(
 		nameSpace,          // 命名空间
 		metrics(nameSpace), // 自定义gin请求、db、cache等metrics
@@ -110,7 +114,7 @@ func TestMonitor_GetRawMetric(t *testing.T) {
 }
 
 func TestMonitor_AddMetrics(t *testing.T) {
-	nameSpace := "test"
+	nameSpace := "test3"
 	got, err := NewMonitor(
 		nameSpace, // 命名空间
 		nil,
@@ -123,7 +127,7 @@ func TestMonitor_AddMetrics(t *testing.T) {
 }
 
 func TestMonitor_AddMetric(t *testing.T) {
-	nameSpace := "test"
+	nameSpace := "test4"
 	m := &Metric{
 		Type:        Counter,
 		NameSpace:   nameSpace,
@@ -146,7 +150,7 @@ func TestMonitor_AddMetric(t *testing.T) {
 }
 
 func TestMonitor_AddRawMetric(t *testing.T) {
-	nameSpace := "test"
+	nameSpace := "test5"
 	up := prometheus.NewCounterVec(prometheus.CounterOpts{
 		Namespace: nameSpace,
 		Name:      ServerUpTime,
@@ -164,4 +168,76 @@ func TestMonitor_AddRawMetric(t *testing.T) {
 	assert.Nil(t, err)
 	err = got.GetMetric(ServerUpTime).Inc(nil)
 	assert.Nil(t, err)
+}
+
+func metrics2(nameSpace string) (ms []*Metric) {
+	// 一些特定的业务请求
+	ms = append(ms, &Metric{
+		Type:        Histogram,
+		NameSpace:   nameSpace,
+		Name:        metricRequestDuration,
+		Description: "the time server took to handle the request.",
+		Labels:      []string{"uri", "method"},
+		Buckets:     defaultDuration,
+		ConstLabels: map[string]string{"env": "dev"},
+	})
+
+	ms = append(ms, &Metric{
+		Type:        Gauge,
+		NameSpace:   nameSpace,
+		Name:        metricServerCPU,
+		Description: "Get server core",
+		Labels:      []string{"server_id"},
+		ConstLabels: map[string]string{"env": env.GetDeployEnv(env.ServiceMode)},
+	})
+	return
+}
+
+func Test_MetricHandle(t *testing.T) {
+	nameSpace := "test3"
+	got, err := NewMonitor(
+		nameSpace, // 命名空间
+		metrics2(nameSpace),
+		WithBloomFilter(nil),
+		WithMetricPath("/metrics"),
+		WithReqDuration(defaultDuration),
+	)
+	assert.NotNil(t, got)
+	assert.Nil(t, err)
+
+	got.ginMetricHandle(createContext(), time.Now())
+}
+
+type writer struct {
+	http.ResponseWriter
+}
+
+func (w *writer) WriteHeader(code int)                         {}
+func (w *writer) WriteHeaderNow()                              {}
+func (w *writer) Write(data []byte) (n int, err error)         { return }
+func (w *writer) WriteString(s string) (n int, err error)      { return }
+func (w *writer) Status() int                                  { return 200 }
+func (w *writer) Size() int                                    { return 100 }
+func (w *writer) Written() bool                                { return false }
+func (w *writer) Hijack() (net.Conn, *bufio.ReadWriter, error) { return nil, nil, nil }
+func (w *writer) CloseNotify() <-chan bool {
+	return w.ResponseWriter.(http.CloseNotifier).CloseNotify()
+}
+func (w *writer) Flush() {}
+func (w *writer) Pusher() (pusher http.Pusher) {
+	if pusher, ok := w.ResponseWriter.(http.Pusher); ok {
+		return pusher
+	}
+	return nil
+}
+
+func createContext() (ctx *gin.Context) {
+	ctx = &gin.Context{
+		Request: nil,
+		Writer:  nil,
+	}
+
+	ctx.Request, _ = http.NewRequest("POST", "/", nil)
+	ctx.Writer = &writer{}
+	return
 }

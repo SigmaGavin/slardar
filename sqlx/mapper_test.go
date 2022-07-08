@@ -6,10 +6,15 @@ import (
 	"database/sql/driver"
 	"encoding/json"
 	"fmt"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
+
+	"gitlab.hobot.cc/aidi/slardar/env"
+	"gitlab.hobot.cc/aidi/slardar/log"
+	"gitlab.hobot.cc/aidi/slardar/nacos"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/jmoiron/sqlx/reflectx"
@@ -23,6 +28,15 @@ func init() {
 }
 
 func Connect() {
+	// 模拟设置环境变量
+	os.Setenv("APP_NAME", "test_app")
+	os.Setenv("AITC_MODE", "dev")
+	// TODO 设置环境变量
+	env.Init()
+	log.Init()
+
+	// 非yaml格式可以conf对象为空，通过Get()方式获取配置
+	nacos.Init("test", "DEFAULT_GROUP", "a.toml", "config", nil)
 	ctx := context.TODO()
 	mysqldb = Get(ctx, "test")
 }

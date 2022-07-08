@@ -2,11 +2,13 @@ package redis
 
 import (
 	"context"
+	"os"
 	"testing"
 
 	"github.com/gomodule/redigo/redis"
 	"github.com/rafaeljusto/redigomock"
 	"github.com/stretchr/testify/assert"
+	"gitlab.hobot.cc/aidi/slardar/env"
 	"gitlab.hobot.cc/aidi/slardar/log"
 	"gitlab.hobot.cc/aidi/slardar/nacos"
 )
@@ -51,9 +53,6 @@ func getClient(name string) (client *Client) {
 		pool: pool,
 	}
 
-	config := struct{}{}
-	nacos.Init("", "", "", "", &config)
-	log.Init()
 	return
 }
 
@@ -98,18 +97,45 @@ func TestClient_Incr(t *testing.T) {
 
 	v, err := cli.Incr(ctx, incrKey, incrValue)
 	assert.Nil(t, err)
-	assert.Equal(t, v, int32(1))
+	assert.Equal(t, v, int64(1))
 
 	v, err = cli.Decr(ctx, incrKey, incrValue)
 	assert.Nil(t, err)
-	assert.Equal(t, v, int32(0))
+	assert.Equal(t, v, int64(0))
+}
+
+func init() {
+	// 模拟设置环境变量
+	os.Setenv("APP_NAME", "test_app")
+	os.Setenv("AITC_MODE", "dev")
+	// TODO 设置环境变量
+	env.Init()
+	log.Init()
+
+	// 非yaml格式可以conf对象为空，通过Get()方式获取配置
+	nacos.Init("test", "DEFAULT_GROUP", "a.toml", "config", nil)
+}
+
+func TestClient_Expire(t *testing.T) {
+	conn := Get("default")
+	ctx := context.TODO()
+	key := "_test_key_2"
+	value := "_test_value_2"
+	err := conn.Set(ctx, key, value)
+	assert.Nil(t, err)
+
+	err = conn.Expire(ctx, key, 10) // 10s
+	assert.Nil(t, err)
+
+	ttl, err := conn.TTL(ctx, key)
+	assert.Nil(t, err)
+	assert.True(t, ttl <= 10)
+
+	err = conn.Del(ctx, key)
+	assert.Nil(t, err)
 }
 
 func TestGet(t *testing.T) {
-	config := struct{}{}
-	nacos.Init("", "", "", "", &config)
-	log.Init()
-
 	conn := Get("default")
 
 	ctx := context.TODO()
@@ -148,11 +174,11 @@ func TestGet(t *testing.T) {
 
 	result, err := conn.Incr(ctx, key, 10)
 	assert.Nil(t, err)
-	assert.Equal(t, result, int32(10))
+	assert.Equal(t, result, int64(10))
 
 	result, err = conn.Decr(ctx, key, 5)
 	assert.Nil(t, err)
-	assert.Equal(t, result, int32(5))
+	assert.Equal(t, result, int64(5))
 
 	err = conn.Del(ctx, key)
 	assert.Nil(t, err)

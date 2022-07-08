@@ -2,4 +2,4 @@
 /bin
 /vendor
 coverage.*
-nacos/config.toml
+config.toml
