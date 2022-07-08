@@ -26,6 +26,11 @@ func TestLocalConverter_Convert(t *testing.T) {
 			Coordinate{}, "", "", Coordinate{}, nil,
 		},
 		{
+			// same from to
+			Coordinate{1.23, 4.56}, StandardGPS, StandardGPS,
+			Coordinate{1.23, 4.56}, nil,
+		},
+		{
 			Coordinate{116.269936, 40.087017},
 			StandardGPS, StandardAmap,
 			Coordinate{116.275992, 40.088249}, nil,
@@ -43,7 +48,7 @@ func TestLocalConverter_Convert(t *testing.T) {
 	}
 	for i, v := range cases {
 		got, err := testConverter.Convert(v.input, v.from, v.to)
-		assert.Equal(t, v.expectErr, err)
+		assert.Equalf(t, v.expectErr, err, "failed on case %d", i)
 		// FIXME find a method to calculate exactly as amap api returns
 		// Coordinate{116.275992838542, 40.088249511719},
 		assert.Equalf(t, fmt.Sprintf("%0.6f", v.expect), fmt.Sprintf("%0.6f", got), "failed on case %d", i)

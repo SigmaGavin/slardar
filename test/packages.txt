@@ -5,3 +5,4 @@ slardar/nacos
 slardar/sqlx
 slardar/redis
 slardar/pkg/gmetrics
+slardar/pkg/coordinate

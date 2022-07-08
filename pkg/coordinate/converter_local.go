@@ -18,11 +18,13 @@ type LocalConverter struct {
 }
 
 func (c *LocalConverter) Convert(cord Coordinate, from, to Standard) (Coordinate, error) {
-	// not sure if every coordinate system use (0, 0)
-	//
-	// if cord.IsZero() {
-	// 	return Coordinate{}, nil
-	// }
+	// FIXME: not sure if every coordinate system use (0, 0)
+	if cord.IsZero() {
+		return Coordinate{}, nil
+	}
+	if from == to {
+		return cord, nil
+	}
 	switch {
 	case from == StandardGPS && to == StandardAmap:
 		pos := gocoord.WGS84ToGCJ02(gocoord.Position{Lon: cord[0], Lat: cord[1]})
