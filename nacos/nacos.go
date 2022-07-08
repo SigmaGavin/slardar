@@ -9,6 +9,7 @@ package nacos
 import (
 	"io/ioutil"
 	"log"
+	"os"
 	"path"
 	"strings"
 
@@ -91,6 +92,8 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 	if env.ServiceMode == env.LocalMode {
 		return
 	}
+
+	os.Mkdir("/tmp/nacos", 0660)
 
 	// 拉取nacos远程配置
 	cc := &constant.ClientConfig{

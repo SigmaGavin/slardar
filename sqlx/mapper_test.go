@@ -184,6 +184,9 @@ func loadDefaultFixture(db *DB, t *testing.T) {
 }
 
 func TestMissingNames(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	RunWithSchema(defaultSchema, t, func(db *DB, t *testing.T, now string) {
 		loadDefaultFixture(db, t)
 
@@ -254,6 +257,9 @@ func TestMissingNames(t *testing.T) {
 }
 
 func TestEmbeddedStructs(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	type Loop1 struct{ Person }
 	type Loop2 struct{ Loop1 }
 	type Loop3 struct{ Loop2 }
@@ -317,6 +323,9 @@ func TestEmbeddedStructs(t *testing.T) {
 }
 
 func TestJoinQuery(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	type Employee struct {
 		Name   string
 		ID     int64
@@ -344,6 +353,9 @@ func TestJoinQuery(t *testing.T) {
 }
 
 func TestJoinQueryNamedPointerStructs(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	type Employee struct {
 		Name   string
 		ID     int64
@@ -377,6 +389,9 @@ func TestJoinQueryNamedPointerStructs(t *testing.T) {
 }
 
 func TestSelectSliceMapTime(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	RunWithSchema(defaultSchema, t, func(db *DB, t *testing.T, now string) {
 		loadDefaultFixture(db, t)
 
@@ -400,6 +415,9 @@ func TestSelectSliceMapTime(t *testing.T) {
 }
 
 func TestNilReceiver(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	RunWithSchema(defaultSchema, t, func(db *DB, t *testing.T, now string) {
 		loadDefaultFixture(db, t)
 
@@ -414,6 +432,9 @@ func TestNilReceiver(t *testing.T) {
 }
 
 func TestNamedQuery(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	var schema = Schema{
 		create: `
 				CREATE TABLE place(id integer PRIMARY KEY, name text NULL);
@@ -555,6 +576,9 @@ func TestNamedQuery(t *testing.T) {
 }
 
 func TestNilInserts(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	var schema = Schema{
 		create: `CREATE TABLE tt (id integer, value text NULL DEFAULT NULL);`,
 		drop:   "drop table tt;",
@@ -585,6 +609,9 @@ func TestNilInserts(t *testing.T) {
 }
 
 func TestScanError(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	var schema = Schema{
 		create: `CREATE TABLE kv (k text, v integer);`,
 		drop:   `drop table kv;`,
@@ -611,6 +638,9 @@ func TestScanError(t *testing.T) {
 }
 
 func TestMultiInsert(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	RunWithSchema(defaultSchema, t, func(db *DB, t *testing.T, now string) {
 		loadDefaultFixture(db, t)
 
@@ -620,6 +650,9 @@ func TestMultiInsert(t *testing.T) {
 }
 
 func TestUsage(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	RunWithSchema(defaultSchema, t, func(db *DB, t *testing.T, now string) {
 		loadDefaultFixture(db, t)
 
@@ -859,6 +892,9 @@ type Product struct {
 
 // TestRebind sqlx rebind test
 func TestRebind(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	q1 := `INSERT INTO foo(a, b, c, d, e, f, g, h, i) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 	q2 := `INSERT INTO foo(a, b, c) VALUES(?, ?, "foo"), ("Hi", ?, ?)`
 
@@ -928,6 +964,9 @@ func (p PropertyMap) Scan(src interface{}) error {
 }
 
 func TestEmbeddedMaps(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	var schema = Schema{
 		create: `CREATE TABLE message(string text, properties text);`,
 		drop:   `drop table message;`,
@@ -972,6 +1011,9 @@ func TestEmbeddedMaps(t *testing.T) {
 // this test actually tests for a bug in database/sql:
 //   https://github.com/golang/go/issues/13905
 func TestAlias(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	type mybyte []byte
 
 	type Var struct{ Raw json.RawMessage }
@@ -1008,6 +1050,9 @@ func TestAlias(t *testing.T) {
 }
 
 func TestIn(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	type tr struct {
 		q    string
 		args []interface{}
@@ -1102,6 +1147,9 @@ func TestIn(t *testing.T) {
 }
 
 func TestEmbeddedLiterals(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
 	var schema = Schema{
 		create: `CREATE TABLE x(k text);`,
 		drop:   `drop table x;`,

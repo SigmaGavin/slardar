@@ -36,7 +36,7 @@ golang_ut(){
     go mod tidy
     # go mod download
     data_file="coverage-$3.data"
-    go test -coverpkg=./...  -coverprofile="$data_file" -timeout=10s ./...
+    go test -race -coverpkg=./...  -coverprofile="$data_file" -timeout=10s ./...
     go tool cover -func="$data_file" -o "$WORK_DIR"/"$4"
     cd "$WORK_DIR" || exit
 }
