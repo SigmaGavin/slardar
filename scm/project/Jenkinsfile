@@ -1,0 +1,220 @@
+pipeline {
+    agent { // 2~33行 编译环境初始化
+        kubernetes {
+            label "${UUID.randomUUID().toString()}"
+            yaml """
+                metadata:
+                  labels:
+                    some-label: some-label-value
+                    class: KubernetesDeclarativeAgentTest
+                  namespace: scm
+                spec:               
+                  nodeSelector:
+                    jenkins-ci: "true"
+                  containers:
+                    - name: prepare
+                      image: hub.hobot.cc/builder/cicd-common-tool:v10
+                      command:
+                      - cat
+                      tty: true
+                      env:
+                        - name: CONTAINER_ENV_VAR
+                          value: prepare
+                    - name: test
+                      image: hub.hobot.cc/builder/slardar_cicd:v0.1.11
+                      command:
+                      - cat
+                      tty: true
+                      env:
+                        - name: CONTAINER_ENV_VAR
+                          value: test
+                      volumeMounts:
+                        - name: build-cache
+                          mountPath: /go/pkg/mod
+                      resources:
+                        requests:
+                            memory: "1024Mi"
+                            cpu: "2"
+                    - name: mysql
+                      image: hub.hobot.cc/builder/mysql:5.7
+                      resources:
+                        requests:
+                            memory: "1024Mi"
+                            cpu: "2"
+                      env:
+                        - name: MYSQL_ROOT_PASSWORD
+                          value: 123456
+                        - name: MYSQL_DATABASE
+                          value: test
+                    - name: redis
+                      image: hub.hobot.cc/builder/redis:7.0
+                      resources:
+                        requests:
+                            memory: "1024Mi"
+                            cpu: "2"
+                  volumes:
+                    - name: build-cache
+                      hostPath:
+                        path: /gpfs-test/cicd/build_cache/auto/aidi/slardar
+            """
+        }
+    }
+    stages{
+        // stage('lanuch') { //25~43 调用get_code()函数执行下载代码
+        //     steps {
+        //         container('prepare') {
+        //             script {
+        //                 sh 'env'
+        //                 get_code() 
+        //             }
+        //         }
+        //     }
+        // }
+        stage('building') { //44~52 执行编译，配置需要编译的脚本
+            steps {
+                container('test') { //括号里的"build"是23行定义的name
+                    script {
+                        sh 'git config --global --add safe.directory /home/jenkins/workspace/platform_ap_toolchain/slardar_prebuild && make test' 
+                    }
+                }
+            }
+        }
+    }
+    options {
+      gitLabConnection('Gitlab connector by hobot.ci')
+    }
+    triggers {//58 ~78 行 trigger触发器参数配置
+    //更多触发器配置参考：https://www.cnblogs.com/hellxz/p/how-to-add-gitlab-trigger-for-jenkins.html
+        gitlab( //以下配置按项目实际需要修改
+                triggerOnPush: true,
+                //是否 Push 事件时触发
+                triggerOnMergeRequest: true,
+                //是否 Merge Request 事件时触发，MR 包含创建、变更、接受等很多情况
+                triggerOpenMergeRequestOnPush: "never",
+                //Merge Request 中源分支或目的分支被Push时触发
+                triggerOnNoteRequest: true,
+                 //注释触发，根据提交时写的注释触发
+                noteRegex: "Jenkins",
+                //注释触发正则表达式
+                skipWorkInProgressMergeRequest: true,
+                //跳过正在合并过程中的 Merge Request
+                ciSkip: true,
+                //允许 CI 跳过
+                setBuildDescription: true,
+                //是否添加构建触发原因描述
+                addNoteOnMergeRequest: true,
+                addCiMessage: true,
+                addVoteOnMergeRequest: true,
+                acceptMergeRequestOnSuccess: true,
+                //构建成功时向GitLab发起接收 Merge Request 事件
+                pendingBuildName: "Jenkins",
+                cancelPendingBuildsOnUpdate: true,
+                //当源码更新时取消正在 Pending 状态的构建，适当开启有助于减少构建次数，
+                branchFilterType: "All",
+                //分支匹配类型：基于名称 NameBasedFilter，基于正则表达式 RegexBasedFilter，两者混用 ALL
+                //includeBranchesSpec: "",
+               //branchFilterType 为 NameBasedFilter生效，监听哪些分支的事件，多分支使用英文逗号分开
+                //excludeBranchesSpec: "",
+        )
+    }
+    parameters { //92~100 定义jenkins job参数
+        string defaultValue: '', description: 'Enter gitlabActionType', name: 'gitlabActionType_replay', trim: true
+        string defaultValue: '', description: 'Enter gitlabSourceBranch', name: 'gitlabSourceBranch_replay', trim: true
+        string defaultValue: '', description: 'Enter gitlabTargetBranch', name: 'gitlabTargetBranch_replay', trim: true
+        string defaultValue: '', description: 'Enter gitlabSourceRepoHomepage', name: 'gitlabSourceRepoHomepage_replay', trim: true
+        string defaultValue: '', description: 'Enter gitlabMergeRequestIid', name: 'gitlabMergeRequestIid_replay', trim: true
+        string defaultValue: '', description: 'Enter gitlabMergeRequestLastCommit', name: 'gitlabMergeRequestLastCommit_replay', trim: true
+        string defaultValue: '', description: 'Enter gitlabSourceRepoSshUrl', name: 'gitlabSourceRepoSshUrl_replay', trim: true
+    }
+    
+    environment { //101~109 环境变量
+        gitlabActionType = "${env.gitlabActionType ? "${env.gitlabActionType}" : "${env.gitlabActionType_replay}"}"
+        gitlabSourceBranch = "${env.gitlabSourceBranch ? "${env.gitlabSourceBranch}" : "${env.gitlabSourceBranch_replay}"}"
+        gitlabTargetBranch = "${env.gitlabTargetBranch ? "${env.gitlabTargetBranch}" : "${env.gitlabTargetBranch_replay}"}"
+        gitlabSourceRepoHomepage = "${env.gitlabSourceRepoHomepage ? "${env.gitlabSourceRepoHomepage}" : "${env.gitlabSourceRepoHomepage_replay}"}"
+        gitlabMergeRequestIid = "${env.gitlabMergeRequestIid ? "${env.gitlabMergeRequestIid}" : "${env.gitlabMergeRequestIid_replay}"}"
+        gitlabMergeRequestLastCommit = "${env.gitlabMergeRequestLastCommit ? "${env.gitlabMergeRequestLastCommit}" : "${env.gitlabMergeRequestLastCommit_replay}"}"
+        gitlabSourceRepoSshUrl = "${env.gitlabSourceRepoSshUrl ? "${env.gitlabSourceRepoSshUrl}" : "${env.gitlabSourceRepoSshUrl_replay}"}"
+    }
+    
+    post {//112 ~ 142 根据构建结果执行不同的后续步骤，没有特殊需求不用修改
+        failure {
+            container('prepare') {
+                updateGitlabCommitStatus name: "Jenkins", state: 'failed'
+            }
+        }
+        success {
+            container('prepare') {
+                updateGitlabCommitStatus name: "Jenkins", state: 'success'
+            }
+        }
+        unstable {
+            container('prepare') {
+                updateGitlabCommitStatus name: "Jenkins", state: 'success'
+            }
+        }
+        aborted {
+            container('prepare') {
+                updateGitlabCommitStatus name: "Jenkins", state: 'canceled'
+            }
+        }
+        always {
+            container('prepare') {
+                script {
+                    if (["MERGE", "NOTE"].contains(env.gitlabActionType)) {
+                        addGitLabMRComment(comment: "Build Result: ${currentBuild.currentResult}\n\nJob Link: ${env.BUILD_URL}")
+                    }
+                }
+            }
+        }
+    }
+}
+
+//146~196 函数
+def get_code() {
+    if (["MERGE", "NOTE"].contains(env.gitlabActionType)) {
+        echo "merge process"
+        checkout([
+            $class: 'GitSCM', 
+            branches: [[name: "origin/${env.gitlabSourceBranch}"]], 
+            doGenerateSubmoduleConfigurations: false, 
+            extensions: [
+                [$class: 'CloneOption', depth: 0, noTags: false, reference: '', shallow: false], 
+                [$class: 'SubmoduleOption', disableSubmodules: false, parentCredentials: true, recursiveSubmodules: true, reference: '', trackingSubmodules: true], 
+                [$class: 'AuthorInChangelog'], 
+                [$class: 'PreBuildMerge', options: [mergeRemote: 'origin', mergeTarget: "${env.gitlabTargetBranch}"]],
+                [$class: 'UserIdentity', email: 'hobot.ci@horizon.ai', name: 'hobot.ci'],
+            ], 
+            submoduleCfg: [], 
+            userRemoteConfigs: [[credentialsId: 'e4863685-67d4-499e-9b9b-417252cfa88b', url: "${env.gitlabSourceRepoSshUrl}"]]
+        ])
+    }
+    else {
+        echo "push process"
+        checkout([
+            $class: 'GitSCM', 
+            branches: [[name: "origin/${env.gitlabSourceBranch}"]], 
+            doGenerateSubmoduleConfigurations: false, 
+            extensions: [
+                [$class: 'CloneOption', depth: 0, noTags: false, reference: '', shallow: false], 
+                [$class: 'SubmoduleOption', disableSubmodules: false, parentCredentials: true, recursiveSubmodules: true, reference: '', trackingSubmodules: true], 
+                [$class: 'AuthorInChangelog'],
+                [$class: 'UserIdentity', email: 'hobot.ci@horizon.ai', name: 'hobot.ci'],
+            ], 
+            submoduleCfg: [], 
+            userRemoteConfigs: [[credentialsId: 'e4863685-67d4-499e-9b9b-417252cfa88b', url: "${env.gitlabSourceRepoSshUrl}"]]
+        ])
+        if (env.REVISION_ID) {
+            echo "apply patch from ph"
+            PH_BRANCH_NAME = sh (script: 'curl -s https://cr.hobot.cc/api/differential.diff.search -d api.token=api-ojyrmpxgp4zwelvzgikelwywjz7x -d constraints[ids][0]=$DIFF_ID | python3 -c "import sys, json; print(json.load(sys.stdin)[\'result\'][\'data\'][0][\'fields\'][\'refs\'][1][\'name\'])"',returnStdout: true).trim().replaceAll("/", "%2F")
+            sh """
+                git config --global user.name hobot.ci
+                git config --global user.email hobot.ci@horizon.ai
+                git reset --hard origin/"${PH_BRANCH_NAME}"
+                git clean -fd -f
+                arc patch --diff "$DIFF_ID" --nobranch --force --conduit-uri=https://cr.hobot.cc/ --conduit-token=api-ojyrmpxgp4zwelvzgikelwywjz7x
+            """
+        }
+
+    }
+}

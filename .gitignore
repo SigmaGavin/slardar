@@ -4,3 +4,4 @@
 coverage.*
 cover.out
 config.toml
+.vscode/
