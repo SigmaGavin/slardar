@@ -1,6 +1,7 @@
 slardar/codecx
 slardar/ctxkit
 slardar/env
+slardar/middleware
 slardar/nacos
 slardar/sqlx
 slardar/redis
