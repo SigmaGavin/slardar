@@ -14,7 +14,9 @@ type Conf struct{}
 func TestInit(t *testing.T) {
 	// 模拟设置环境变量
 	os.Setenv("APP_NAME", "test_app")
-	os.Setenv("AITC_MODE", "dev")
+	if os.Getenv("AITC_MODE") == ""{
+		os.Setenv("AITC_MODE", "dev")
+	}
 	// TODO 设置环境变量
 	env.Init()
 	log.Init()

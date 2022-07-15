@@ -83,13 +83,47 @@ var (
 
 var v *viper.Viper
 
+// 监听本地配置文件
+func watchLocalFile(fileName, configType string){
+	v = viper.New()
+	v.SetConfigName(fileName)
+	v.SetConfigType(configType)
+	v.AddConfigPath(env.ConfPath)
+	if err := v.ReadInConfig(); err != nil {
+		log.Fatal("viper read config error: " + err.Error())
+	}
+	v.AutomaticEnv()
+	v.WatchConfig()
+}
+
 // Init 初始化服务配置，从nacos中读取配置并反序列化到配置对象中
 // namespace、group和dataID分别为nacos中配置所在的命名空间、组和配置集唯一标识
 // fileName为从nacos同步到本地的配置文件名称，不包含文件后缀，只支持yaml格式
 // conf为自定义的配置对象的指针
 // 当配置格式是yaml格式时，传入conf对象会自动映射，如果是其他格式改对象可以不传(nil)
 func Init(namespace, group, dataID string, fileName string, conf interface{}) {
+
+	configType := typeOfYAML // 默认yaml格式文件
+	configSuffix := yamlConfigSuffix
+	switch {
+	case strings.HasSuffix(dataID, typeOfJSON):
+		configType = typeOfJSON
+		configSuffix = jsonConfigSuffix
+	case strings.HasSuffix(dataID, typeOfTOML):
+		configType = typeOfTOML
+		configSuffix = tomlConfigSuffix
+	}
+	// 本地配置文件
+	filename := path.Join(env.ConfPath, fileName+configSuffix)
 	if env.ServiceMode == env.LocalMode {
+		if _, err := os.Stat(filename); os.IsNotExist(err) {
+			// 如果文件不存，生成空配置文件
+			err = ioutil.WriteFile(filename, []byte(""), 0644)
+			if err != nil {
+				log.Fatal("write config file error: " + err.Error())
+			}
+		}
+		watchLocalFile(fileName, configType)
 		return
 	}
 
@@ -140,31 +174,13 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		log.Fatal("get nacos config error: " + err.Error())
 	}
 
-	configType := typeOfYAML // 默认yaml格式文件
-	configSuffix := yamlConfigSuffix
-	switch {
-	case strings.HasSuffix(dataID, typeOfJSON):
-		configType = typeOfJSON
-		configSuffix = jsonConfigSuffix
-	case strings.HasSuffix(dataID, typeOfTOML):
-		configType = typeOfTOML
-		configSuffix = tomlConfigSuffix
-	}
-
 	// 同步到本地配置文件，并使用viper开启file watch
-	err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+configSuffix), []byte(content), 0644)
+	err = ioutil.WriteFile(filename, []byte(content), 0644)
 	if err != nil {
 		log.Fatal("write config file error: " + err.Error())
 	}
-	v = viper.New()
-	v.SetConfigName(fileName)
-	v.SetConfigType(configType)
-	v.AddConfigPath(env.ConfPath)
-	if err = v.ReadInConfig(); err != nil {
-		log.Fatal("viper read config error: " + err.Error())
-	}
-	v.AutomaticEnv()
-	v.WatchConfig()
+
+	watchLocalFile(fileName, configType)
 
 	// 将配置文件内容反序列化到配置对象中
 	if conf != nil && configType == typeOfYAML {
@@ -191,7 +207,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				return
 			}
 
-			err = ioutil.WriteFile(path.Join(env.ConfPath, fileName+configSuffix), []byte(data), 0644)
+			err = ioutil.WriteFile(filename, []byte(data), 0644)
 			if err != nil {
 				log.Fatal("write config file error: " + err.Error())
 			}
