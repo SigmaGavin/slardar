@@ -163,7 +163,7 @@ func summaryHandler(metric *Metric) error {
 	if len(metric.Objectives) == 0 {
 		return errors.New("metric '" + metric.Name + "' is summary type, cannot lose objectives param")
 	}
-	prometheus.NewSummaryVec(
+	metric.vec = prometheus.NewSummaryVec(
 		prometheus.SummaryOpts{
 			Namespace:   metric.NameSpace,
 			Name:        metric.Name,

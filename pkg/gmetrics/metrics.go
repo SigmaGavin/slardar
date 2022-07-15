@@ -101,7 +101,7 @@ func (m *Metric) Set(labelValues []string, value float64) error {
 // Observe is used by Histogram and Summary type metric to
 // add observations.
 func (m *Metric) Observe(labelValues []string, value float64) error {
-	if m.Type == 0 {
+	if m.Type == None {
 		return errors.New("metric '" + m.Name + "' not existed")
 	}
 	if m.Type != Histogram && m.Type != Summary {
