@@ -9,12 +9,15 @@ import (
 	"gitlab.hobot.cc/aidi/slardar/log"
 )
 
-type Conf struct{}
+type Conf struct {
+	A int32    `yaml:"a"`
+	B string   `yaml:"b"`
+}
 
 func TestInit(t *testing.T) {
 	// 模拟设置环境变量
 	os.Setenv("APP_NAME", "test_app")
-	if os.Getenv("AITC_MODE") == ""{
+	if os.Getenv("AITC_MODE") == "" {
 		os.Setenv("AITC_MODE", "dev")
 	}
 	// TODO 设置环境变量
@@ -22,12 +25,15 @@ func TestInit(t *testing.T) {
 	log.Init()
 
 	// 非yaml格式可以conf对象为空，通过Get()方式获取配置
-	Init("test", "DEFAULT_GROUP", "a.toml", "config", nil)
+	conf := new(Conf)
+	Init("test", "DEFAULT_GROUP", "a.toml", "config", conf)
 	s := GetString("b")
 	assert.Equal(t, s, "abc")
+	assert.Equal(t, s, conf.B)
 
 	i32 := GetInt32("a")
 	assert.Equal(t, i32, int32(1))
+	assert.Equal(t, i32, conf.A)
 
 	f64 := GetFloat64("c")
 	assert.True(t, f64-12.3 < 0.000000001)
