@@ -18,7 +18,6 @@ import (
 	"github.com/nacos-group/nacos-sdk-go/vo"
 	"github.com/spf13/viper"
 	"gitlab.hobot.cc/aidi/slardar/env"
-	"gopkg.in/yaml.v2"
 )
 
 const (
@@ -100,7 +99,7 @@ func watchLocalFile(fileName, configType string){
 // namespace、group和dataID分别为nacos中配置所在的命名空间、组和配置集唯一标识
 // fileName为从nacos同步到本地的配置文件名称，不包含文件后缀，只支持yaml格式
 // conf为自定义的配置对象的指针
-// 当配置格式是yaml格式时，传入conf对象会自动映射，如果是其他格式改对象可以不传(nil)
+// 传入conf对象会自动映射，如果是其他格式改对象可以不传(nil)
 func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 
 	configType := typeOfYAML // 默认yaml格式文件
@@ -124,6 +123,12 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 			}
 		}
 		watchLocalFile(fileName, configType)
+		if conf != nil {
+			err := v.Unmarshal(conf)
+			if err != nil {
+				log.Fatal("viper unmarshall error: " + err.Error())
+			}
+		}
 		return
 	}
 
@@ -183,10 +188,10 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 	watchLocalFile(fileName, configType)
 
 	// 将配置文件内容反序列化到配置对象中
-	if conf != nil && configType == typeOfYAML {
-		err = yaml.Unmarshal([]byte(content), conf)
+	if conf != nil {
+		err := v.Unmarshal(conf)
 		if err != nil {
-			log.Fatal("yaml unmarshall error: " + err.Error())
+			log.Fatal("viper unmarshall error: " + err.Error())
 		}
 	}
 
@@ -211,10 +216,10 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 			if err != nil {
 				log.Fatal("write config file error: " + err.Error())
 			}
-			if conf != nil && configType == typeOfYAML {
-				err = yaml.Unmarshal([]byte(data), conf)
+			if conf != nil {
+				err := v.Unmarshal(conf)
 				if err != nil {
-					log.Fatal("yaml unmarshall error: " + err.Error())
+					log.Fatal("viper unmarshall error: " + err.Error())
 				}
 			}
 		},
