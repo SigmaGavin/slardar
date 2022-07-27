@@ -155,8 +155,6 @@ func TestRawQueryX(t *testing.T) {
 	})
 
 	MustExec(t, db, "drop table t_user;")
-	err := Close()
-	assert.Nil(t, err)
 }
 
 // TestRawExecX exec 相关case
@@ -203,8 +201,6 @@ func TestRawExecX(t *testing.T) {
 	t.Run("exec_update", func(t *testing.T) {})
 
 	MustExec(t, db, "drop table t_user;")
-	err := Close()
-	assert.Nil(t, err)
 }
 
 type JobInfo struct {
@@ -561,4 +557,21 @@ func TestTxCommit(t *testing.T) {
 
 		return
 	})
+}
+
+func TestClose(t *testing.T) {
+	if os.Getenv("TEST_MARIADB") != "1" {
+		t.Skip()
+	}
+
+	ctx := context.TODO()
+	db := Get(ctx, "test")
+	err := db.Ping()
+	assert.Nil(t, err)
+
+	err = Close()
+	assert.Nil(t, err)
+
+	err = db.Ping()
+	assert.NotNil(t, err)
 }

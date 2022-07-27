@@ -206,6 +206,10 @@ func CloseByName(name string) (err error) {
 }
 
 // Close 关闭所有 mysql 连接
+// Warning: 调用Close()之后，就不能再使用连接或者创建同名连接，因为创建连接池的时候，需要注册驱动
+// https://pkg.go.dev/database/sql#Register
+// 标准库维护了一个注册表，如果同名会panic，但是没有提供销毁/删除方法
+// 谨慎调用!!! 谨慎调用!!! 谨慎调用!!!
 func Close() (err error) {
 	for name := range dbs {
 		err = CloseByName(name)
