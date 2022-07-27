@@ -98,8 +98,6 @@ func insert(ctx context.Context, db mapExecer, m Modeler) (result sql.Result, er
 	// https://github.com/jmoiron/sqlx/blob/master/sqlx_test.go#L1319
 	query = db.Rebind(query)
 	return db.ExecContext(ctx, query, args...)
-
-	return
 }
 
 // update sql update封装接口

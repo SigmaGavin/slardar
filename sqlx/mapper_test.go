@@ -1186,3 +1186,9 @@ func TestEmbeddedLiterals(t *testing.T) {
 		}
 	})
 }
+
+func TestCloseAll(t *testing.T) {
+	if err := CloseAll(); err != nil {
+		t.Errorf("close all failed err: %s", err)
+	}
+}

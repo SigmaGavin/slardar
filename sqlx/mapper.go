@@ -179,3 +179,31 @@ func (tx *Tx) Update(m Modeler) (sql.Result, error) {
 func (tx *Tx) GetMapper() *reflectx.Mapper {
 	return tx.Mapper
 }
+
+// CloseByName 根据名称 name 关闭 mysql 连接
+func CloseByName(name string) (err error) {
+	rwl.RLock()
+	defer rwl.RUnlock()
+	if db, ok := dbs[name]; !ok {
+		return nil
+	} else {
+		err = db.Close()
+		if err != nil {
+			return
+		}
+		delete(dbs, name)
+	}
+	return nil
+}
+
+// CloseAll 关闭所有 mysql 连接
+func CloseAll() (err error) {
+	for name, _ := range dbs {
+		err = CloseByName(name)
+		if err != nil {
+			return
+		}
+		delete(dbs, name)
+	}
+	return nil
+}
