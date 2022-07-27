@@ -176,7 +176,6 @@ func TestRawExecX(t *testing.T) {
 		mtime datetime(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
 		PRIMARY KEY (id) 
 	) ;`)
-	defer MustExec(t, db, "drop table t_user;")
 
 	// 手动insert
 	t.Run("exec_insert", func(t *testing.T) {
@@ -202,6 +201,10 @@ func TestRawExecX(t *testing.T) {
 	t.Run("exec_delete", func(t *testing.T) {})
 
 	t.Run("exec_update", func(t *testing.T) {})
+
+	MustExec(t, db, "drop table t_user;")
+	err := Close()
+	assert.Nil(t, err)
 }
 
 type JobInfo struct {
