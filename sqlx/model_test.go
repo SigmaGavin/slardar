@@ -559,6 +559,8 @@ func TestTxCommit(t *testing.T) {
 	})
 }
 
+// TestClose 测试关闭连接
+// 📢📢📢: 不要在此case之后调用`Get(ctx, "test")`
 func TestClose(t *testing.T) {
 	if os.Getenv("TEST_MARIADB") != "1" {
 		t.Skip()

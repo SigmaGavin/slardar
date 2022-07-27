@@ -66,6 +66,8 @@ func Get(ctx context.Context, name string) *DB {
 		driverName := "db-mysql:" + name
 		driver := sqlmw.Driver(mysql.MySQLDriver{}, observer{name: name})
 
+		// 调用标准库的注册驱动方法 https://pkg.go.dev/database/sql#Register
+		// 注意如果后续调用 Close() 方法，会关闭连接池，如果重新注册会触发panic
 		sql.Register(driverName, driver)
 		sdb := sqlx.MustOpen(driverName, dsn)
 
