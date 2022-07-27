@@ -15,15 +15,18 @@ import (
 func MustExec(t *testing.T, db sqlx.Execer, prepare string) {
 	_, err := db.Exec(prepare)
 	assert.Nil(t, err)
+
+	err = Close()
+	assert.Nil(t, err)
 }
 
 // TestRawQueryX query 相关case
 // 查询case: [单行查询，多行查询]
 // 没有设置model时，使用类似原生driver函数，适用场景：连表查询
 func TestRawQueryX(t *testing.T) {
-	if os.Getenv("TEST_MARIADB") != "1" {
-		t.Skip()
-	}
+	//if os.Getenv("TEST_MARIADB") != "1" {
+	//	t.Skip()
+	//}
 	ctx := context.TODO()
 	db := Get(ctx, "test")
 	MustExec(t, db, `CREATE TABLE t_user(
