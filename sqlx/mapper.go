@@ -182,28 +182,31 @@ func (tx *Tx) GetMapper() *reflectx.Mapper {
 
 // CloseByName 根据名称 name 关闭 mysql 连接
 func CloseByName(name string) (err error) {
-	rwl.RLock()
-	defer rwl.RUnlock()
-	if db, ok := dbs[name]; !ok {
-		return nil
-	} else {
-		err = db.Close()
-		if err != nil {
-			return
-		}
-		delete(dbs, name)
+	rwl.Lock()
+	defer rwl.Unlock()
+
+	db, ok := dbs[name]
+	if !ok {
+		return
 	}
-	return nil
+
+	err = db.Close()
+	if err != nil {
+		return
+	}
+
+	delete(dbs, name)
+
+	return
 }
 
-// CloseAll 关闭所有 mysql 连接
-func CloseAll() (err error) {
-	for name, _ := range dbs {
+// Close 关闭所有 mysql 连接
+func Close() (err error) {
+	for name := range dbs {
 		err = CloseByName(name)
 		if err != nil {
 			return
 		}
-		delete(dbs, name)
 	}
-	return nil
+	return
 }
