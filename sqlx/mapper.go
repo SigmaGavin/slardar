@@ -89,15 +89,15 @@ func Get(ctx context.Context, name string) *DB {
 
 		db := &DB{sdb}
 
-		rwl.Lock()
-		dbs[name] = db
-		rwl.Unlock()
-
 		collector := sqlstats.NewStatsCollector(name, db)
 		prometheus.MustRegister(collector)
 
 		return db, nil
 	})
+
+	rwl.Lock()
+	dbs[name] = v.(*DB)
+	rwl.Unlock()
 
 	return v.(*DB)
 }
