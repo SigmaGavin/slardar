@@ -3,8 +3,10 @@ package sqlx
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/dlmiddlecote/sqlstats"
@@ -32,7 +34,8 @@ var (
 	sfg singleflight.Group
 	rwl sync.RWMutex
 
-	dbs = map[string]*DB{}
+	dbs         = map[string]*DB{}
+	driverCount = int32(0)
 )
 
 // DB sqlx DB 封装
@@ -43,6 +46,16 @@ type DB struct {
 // Tx sqlx Tx 封装
 type Tx struct {
 	*sqlx.Tx
+}
+
+// setDriverName 注册驱动时name不能重复，如果程序需要重启或者热更新需要重新连接数据库，可以避免重复注册
+func setDriverName(prefix string) string {
+	c := atomic.LoadInt32(&driverCount)
+	name := fmt.Sprintf("db-mysql:%s-%d", prefix, c)
+	c++
+	atomic.StoreInt32(&driverCount, c)
+
+	return name
 }
 
 // Get 根据配置名字创建并返回 DB 连接池对象
@@ -63,13 +76,13 @@ func Get(ctx context.Context, name string) *DB {
 
 	v, _, _ := sfg.Do(name, func() (interface{}, error) {
 		dsn := nacos.GetString(strings.ToLower("db_" + name + "_dsn"))
-		driverName := "db-mysql:" + name
+		dn := setDriverName(name)
 		driver := sqlmw.Driver(mysql.MySQLDriver{}, observer{name: name})
 
 		// 调用标准库的注册驱动方法 https://pkg.go.dev/database/sql#Register
 		// 注意如果后续调用 Close() 方法，会关闭连接池，如果重新注册会触发panic
-		sql.Register(driverName, driver)
-		sdb := sqlx.MustOpen(driverName, dsn)
+		sql.Register(dn, driver)
+		sdb := sqlx.MustOpen(dn, dsn)
 
 		// 最大连接数
 		maxOpenConns := nacos.GetInt32(strings.ToLower("db_" + name + "_max_open"))
