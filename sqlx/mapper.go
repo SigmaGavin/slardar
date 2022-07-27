@@ -54,11 +54,12 @@ type Tx struct {
 // Warning: 如果model中的字段设置time.Time格式，数据库中存储了timestamp/datetime类型，scan的时候自动转换，则需要在dsn中指定参数parseTime=true
 func Get(ctx context.Context, name string) *DB {
 	rwl.RLock()
-	if db, ok := dbs[name]; ok {
-		rwl.RUnlock()
+	db := dbs[name]
+	rwl.RUnlock()
+
+	if db != nil {
 		return db
 	}
-	rwl.RUnlock()
 
 	v, _, _ := sfg.Do(name, func() (interface{}, error) {
 		dsn := nacos.GetString(strings.ToLower("db_" + name + "_dsn"))
@@ -89,8 +90,8 @@ func Get(ctx context.Context, name string) *DB {
 		db := &DB{sdb}
 
 		rwl.Lock()
-		defer rwl.Unlock()
 		dbs[name] = db
+		rwl.Unlock()
 
 		collector := sqlstats.NewStatsCollector(name, db)
 		prometheus.MustRegister(collector)
