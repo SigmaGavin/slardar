@@ -155,6 +155,8 @@ func TestRawQueryX(t *testing.T) {
 	})
 
 	MustExec(t, db, "drop table t_user;")
+	err := Close()
+	assert.Nil(t, err)
 }
 
 // TestRawExecX exec 相关case
@@ -201,6 +203,8 @@ func TestRawExecX(t *testing.T) {
 	t.Run("exec_update", func(t *testing.T) {})
 
 	MustExec(t, db, "drop table t_user;")
+	err := Close()
+	assert.Nil(t, err)
 }
 
 type JobInfo struct {
