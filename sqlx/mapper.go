@@ -3,6 +3,7 @@ package sqlx
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"strings"
 	"sync"
 	"time"
@@ -53,15 +54,18 @@ type Tx struct {
 //
 // Warning: 如果model中的字段设置time.Time格式，数据库中存储了timestamp/datetime类型，scan的时候自动转换，则需要在dsn中指定参数parseTime=true
 func Get(ctx context.Context, name string) *DB {
+	fmt.Println("get db conn: ", name)
 	rwl.RLock()
 	db := dbs[name]
 	rwl.RUnlock()
 
 	if db != nil {
+		fmt.Println("get conn success ---- ", name)
 		return db
 	}
 
 	v, _, _ := sfg.Do(name, func() (interface{}, error) {
+		fmt.Println("get conn failed , sfg Do()  ", name)
 		dsn := nacos.GetString(strings.ToLower("db_" + name + "_dsn"))
 		driverName := "db-mysql:" + name
 		driver := sqlmw.Driver(mysql.MySQLDriver{}, observer{name: name})
