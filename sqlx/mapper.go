@@ -75,15 +75,16 @@ func Get(ctx context.Context, name string) *DB {
 	}
 
 	v, _, _ := sfg.Do(name, func() (interface{}, error) {
-		dsn := nacos.GetString(strings.ToLower("db_" + name + "_dsn"))
+		// 这里在注册一个新的driver
+		// 使用sqlmw.Driver封装了github.com/go-sql-driver/mysql提供的驱动，为了添加log/opentracing/prometheus功能
+		// 详见 https://gitlab.hobot.cc/aidi/slardar/-/blob/master/sqlx/observer.go
 		dn := setDriverName(name)
 		driver := sqlmw.Driver(mysql.MySQLDriver{}, observer{name: name})
-
 		// 调用标准库的注册驱动方法 https://pkg.go.dev/database/sql#Register
 		// 注意如果后续调用 Close() 方法，会关闭连接池，如果重新注册会触发panic
 		sql.Register(dn, driver)
-		sdb := sqlx.MustOpen(dn, dsn)
 
+		sdb := sqlx.MustOpen(dn, nacos.GetString(strings.ToLower("db_"+name+"_dsn")))
 		// 最大连接数
 		maxOpenConns := nacos.GetInt32(strings.ToLower("db_" + name + "_max_open"))
 		if maxOpenConns == 0 {
@@ -104,8 +105,10 @@ func Get(ctx context.Context, name string) *DB {
 
 		db := &DB{sdb}
 
-		collector := sqlstats.NewStatsCollector(name, db)
-		prometheus.MustRegister(collector)
+		if driverCount < 1 {
+			collector := sqlstats.NewStatsCollector(name, db)
+			prometheus.MustRegister(collector)
+		}
 
 		return db, nil
 	})
