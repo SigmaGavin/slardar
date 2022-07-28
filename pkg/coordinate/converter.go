@@ -35,7 +35,7 @@ func BatchConvert(cs []Coordinate, from, to Standard) ([]Coordinate, error) {
 	return instance.BatchConvert(cs, from, to)
 }
 
-// MustConvert same as MustBatchConvert(), but panics on error
+// MustBatchConvert same as MustBatchConvert(), but panics on error
 func MustBatchConvert(cs []Coordinate, from, to Standard) []Coordinate {
 	results, err := BatchConvert(cs, from, to)
 	if err != nil {

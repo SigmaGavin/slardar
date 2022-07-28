@@ -14,6 +14,7 @@ require (
 	github.com/go-sql-driver/mysql v1.5.0
 	github.com/gomodule/redigo v2.0.0+incompatible
 	github.com/google/go-cmp v0.5.7 // indirect
+	github.com/im7mortal/UTM v1.2.0
 	github.com/jmoiron/sqlx v1.3.4
 	github.com/nacos-group/nacos-sdk-go v1.0.9
 	github.com/ngrok/sqlmw v0.0.0-20211220175533-9d16fdc47b31

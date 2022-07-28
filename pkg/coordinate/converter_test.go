@@ -8,7 +8,7 @@ import (
 )
 
 func TestConvert(t *testing.T) {
-	var cases = []struct {
+	cases := []struct {
 		input    Coordinate
 		from, to Standard
 		expect   Coordinate
@@ -31,8 +31,8 @@ func TestConvert(t *testing.T) {
 func TestConvert_wrappers(t *testing.T) {
 	var (
 		cs = []Coordinate{
-			Coordinate{116.269936, 40.087017},
-			Coordinate{116.275992, 40.088249},
+			{116.269936, 40.087017},
+			{116.275992, 40.088249},
 		}
 		from, to = StandardGPS, StandardAmap
 	)
@@ -66,7 +66,7 @@ func pseudoCoordinate(i int) Coordinate {
 // 52726105	        22.40 ns/op	       2 B/op	       0 allocs/op
 func BenchmarkConvert_GPS2Amap(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		Convert(pseudoCoordinate(i), StandardGPS, StandardAmap)
+		_, _ = Convert(pseudoCoordinate(i), StandardGPS, StandardAmap)
 	}
 }
 
@@ -77,6 +77,6 @@ func BenchmarkConvert_GPS2Amap(b *testing.B) {
 // 20453688	        56.93 ns/op	       6 B/op	       0 allocs/op
 func BenchmarkConvert_Amap2GPS(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		Convert(pseudoCoordinate(i), StandardAmap, StandardGPS)
+		_, _ = Convert(pseudoCoordinate(i), StandardAmap, StandardGPS)
 	}
 }
