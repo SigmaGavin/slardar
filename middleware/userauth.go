@@ -48,7 +48,7 @@ func GinUserAuth(skippedAuthURLs []string) gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, map[string]interface{}{"err_msg": "not login"})
 			return
 		}
-		ctx = ctxkit.SetAccessUID(ctx, uIDInt)
+		ctx = ctxkit.SetAccessUID(ctx, int64(uIDInt))
 
 		ouName := c.Request.Header.Get("X-Forwarded-Orga")
 		ouID := c.Request.Header.Get("X-Forwarded-Orgaid")

@@ -48,13 +48,13 @@ func SetAccessIP(ctx context.Context, ip string) context.Context {
 }
 
 // GetAccessUID 获取UID
-func GetAccessUID(ctx context.Context) int {
-	uid, _ := ctx.Value(AccessUIDKey).(int)
+func GetAccessUID(ctx context.Context) int64 {
+	uid, _ := ctx.Value(AccessUIDKey).(int64)
 	return uid
 }
 
 // SetAccessUID 设置UID
-func SetAccessUID(ctx context.Context, uid int) context.Context {
+func SetAccessUID(ctx context.Context, uid int64) context.Context {
 	return context.WithValue(ctx, AccessUIDKey, uid)
 }
 

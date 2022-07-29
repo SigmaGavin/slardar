@@ -46,7 +46,7 @@ func TestCtxkitSet(t *testing.T) {
 	eUName := GetAccessUName(ctx)
 	assert.Equal(t, eUName, uName)
 
-	uid := 999
+	uid := int64(999)
 	ctx = SetAccessUID(ctx, uid)
 	eUID := GetAccessUID(ctx)
 	assert.Equal(t, eUID, uid)
