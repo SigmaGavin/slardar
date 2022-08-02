@@ -203,3 +203,46 @@ func TestGet(t *testing.T) {
 	err = conn.Del(ctx, nKey)
 	assert.Nil(t, err)
 }
+
+func TestSet(t *testing.T) {
+	if os.Getenv("TEST_REDIS") != "1" {
+		t.Skip()
+	}
+	conn := Get("default")
+
+	ctx := context.TODO()
+	key := "_test_set_key"
+	value := "_test_set_value"
+
+	err := conn.SAdd(ctx, key, value)
+	assert.Nil(t, err)
+
+	err = conn.SRem(ctx, key, value)
+	assert.Nil(t, err)
+}
+
+func TestList(t *testing.T) {
+	if os.Getenv("TEST_REDIS") != "1" {
+		t.Skip()
+	}
+	conn := Get("default")
+
+	ctx := context.TODO()
+	key := "_test_list_key"
+	vleft := "_test_list_left"
+	vright := "_test_list_left"
+
+	err := conn.LPUSH(ctx, key, vleft)
+	assert.Nil(t, err)
+
+	err = conn.RPUSH(ctx, key, vright)
+	assert.Nil(t, err)
+
+	v1, err := conn.LPOP(ctx, key)
+	assert.Nil(t, err)
+	assert.Equal(t, v1, vleft)
+
+	v2, err := conn.RPOP(ctx, key)
+	assert.Nil(t, err)
+	assert.Equal(t, v2, vright)
+}

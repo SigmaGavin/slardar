@@ -347,6 +347,167 @@ func (c *Client) HGetAll(ctx context.Context, hashKey string) (list map[string]s
 	return
 }
 
+// SAdd 为集合增加一个元素
+func (c *Client) SAdd(ctx context.Context, key, value string) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "SAdd")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] SAdd %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "SAdd").Observe(duration.Seconds())
+	}()
+
+	_, err = conn.Do("SAdd", key, value)
+	return
+}
+
+//SRem 从集合中删除一个元素
+func (c *Client) SRem(ctx context.Context, key, value string) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "SRem")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] SRem %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "SRem").Observe(duration.Seconds())
+	}()
+
+	_, err = conn.Do("SRem", key, value)
+	return
+}
+
+// SIsMember 查询元素是否是集合的成员
+func (c *Client) SIsMember(ctx context.Context, key, value string) (isMember int, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "SIsMember")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] SIsMember %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "SIsMember").Observe(duration.Seconds())
+	}()
+
+	isMember, err = redis.Int(conn.Do(" SIsMember", key, value))
+	return
+}
+
+// LPUSH 从左边向列表中PUSH值
+func (c *Client) LPUSH(ctx context.Context, key, value string) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "LPUSH")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] LPUSH %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "LPUSH").Observe(duration.Seconds())
+	}()
+
+	_, err = conn.Do("LPUSH", key, value)
+	return
+}
+
+// RPUSH 从右边向列表中PUSH值
+func (c *Client) RPUSH(ctx context.Context, key, value string) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "RPUSH")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] RPUSH %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "RPUSH").Observe(duration.Seconds())
+	}()
+
+	_, err = conn.Do("RPUSH", key, value)
+	return
+}
+
+// LPOP 从最左边移除值 并返回
+func (c *Client) LPOP(ctx context.Context, key string) (value string, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "LPOP")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] LPOP %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "LPOP").Observe(duration.Seconds())
+	}()
+
+	value, err = redis.String(conn.Do("LPOP", key))
+	return
+}
+
+// RPOP 从最右边移除值 并返回
+func (c *Client) RPOP(ctx context.Context, key string) (value string, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "RPOP")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] RPOP %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "RPOP").Observe(duration.Seconds())
+	}()
+
+	value, err = redis.String(conn.Do("RPOP", key))
+	return
+}
+
 // Expire 设置过期时间，单位：秒
 func (c *Client) Expire(ctx context.Context, key string, ttl int32) (err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "Expire")
