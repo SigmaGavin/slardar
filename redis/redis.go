@@ -370,7 +370,7 @@ func (c *Client) SAdd(ctx context.Context, key, value string) (err error) {
 	return
 }
 
-//SRem 从集合中删除一个元素
+// SRem 从集合中删除一个元素
 func (c *Client) SRem(ctx context.Context, key, value string) (err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "SRem")
 	defer span.Finish()
@@ -412,7 +412,30 @@ func (c *Client) SIsMember(ctx context.Context, key, value string) (isMember int
 		redisDurations.WithLabelValues(c.name, "SIsMember").Observe(duration.Seconds())
 	}()
 
-	isMember, err = redis.Int(conn.Do(" SIsMember", key, value))
+	isMember, err = redis.Int(conn.Do("SIsMember", key, value))
+	return
+}
+
+// SMembers 获取集合中的所有的成员
+func (c *Client) SMembers(ctx context.Context, key string) (list []string, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "SMembers")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] SMembers %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "SMembers").Observe(duration.Seconds())
+	}()
+
+	list, err = redis.Strings(conn.Do("SMembers", key))
 	return
 }
 

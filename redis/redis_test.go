@@ -217,6 +217,10 @@ func TestSet(t *testing.T) {
 	err := conn.SAdd(ctx, key, value)
 	assert.Nil(t, err)
 
+	list, err := conn.SMembers(ctx, key)
+	assert.Nil(t, err)
+	assert.Equal(t, list, []string{value})
+
 	err = conn.SRem(ctx, key, value)
 	assert.Nil(t, err)
 }
