@@ -132,7 +132,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		return
 	}
 
-	os.Mkdir("/tmp/nacos", 0660)
+	os.Mkdir("/tmp/nacos", 0755)
 
 	// 拉取nacos远程配置
 	cc := &constant.ClientConfig{
