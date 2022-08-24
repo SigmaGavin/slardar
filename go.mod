@@ -9,6 +9,7 @@ require (
 	github.com/bits-and-blooms/bitset v1.2.2
 	github.com/dlmiddlecote/sqlstats v1.0.2
 	github.com/emicklei/proto v1.9.2
+	github.com/fsnotify/fsnotify v1.5.1
 	github.com/gin-gonic/gin v1.7.7
 	github.com/go-redsync/redsync v1.4.2
 	github.com/go-sql-driver/mysql v1.5.0

@@ -13,6 +13,7 @@ import (
 	"path"
 	"strings"
 
+	"github.com/fsnotify/fsnotify"
 	"github.com/nacos-group/nacos-sdk-go/clients"
 	"github.com/nacos-group/nacos-sdk-go/common/constant"
 	"github.com/nacos-group/nacos-sdk-go/vo"
@@ -83,7 +84,7 @@ var (
 var v *viper.Viper
 
 // 监听本地配置文件
-func watchLocalFile(fileName, configType string){
+func watchLocalFile(fileName, configType string, conf interface{}) {
 	v = viper.New()
 	v.SetConfigName(fileName)
 	v.SetConfigType(configType)
@@ -93,6 +94,14 @@ func watchLocalFile(fileName, configType string){
 	}
 	v.AutomaticEnv()
 	v.WatchConfig()
+	v.OnConfigChange(func(in fsnotify.Event) {
+		if conf != nil {
+			err := v.Unmarshal(conf)
+			if err != nil {
+				log.Fatal("viper unmarshall error: " + err.Error())
+			}
+		}
+	})
 }
 
 // Init 初始化服务配置，从nacos中读取配置并反序列化到配置对象中
@@ -122,13 +131,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				log.Fatal("write config file error: " + err.Error())
 			}
 		}
-		watchLocalFile(fileName, configType)
-		if conf != nil {
-			err := v.Unmarshal(conf)
-			if err != nil {
-				log.Fatal("viper unmarshall error: " + err.Error())
-			}
-		}
+		watchLocalFile(fileName, configType, conf)
 		return
 	}
 
@@ -185,7 +188,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		log.Fatal("write config file error: " + err.Error())
 	}
 
-	watchLocalFile(fileName, configType)
+	watchLocalFile(fileName, configType, conf)
 
 	// 将配置文件内容反序列化到配置对象中
 	if conf != nil {
@@ -215,12 +218,6 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 			err = ioutil.WriteFile(filename, []byte(data), 0644)
 			if err != nil {
 				log.Fatal("write config file error: " + err.Error())
-			}
-			if conf != nil {
-				err := v.Unmarshal(conf)
-				if err != nil {
-					log.Fatal("viper unmarshall error: " + err.Error())
-				}
 			}
 		},
 	})
