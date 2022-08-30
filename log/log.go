@@ -39,7 +39,7 @@ func Init() {
 		} else {
 			logger.SetLevel(logrus.InfoLevel)
 		}
-		logger.SetFormatter(&logrus.JSONFormatter{})
+		logger.SetFormatter(&logrus.JSONFormatter{TimestampFormat: "2006-01-02T15:04:05.999999999Z07:00"})
 	})
 }
 
