@@ -278,6 +278,36 @@ func (c *Client) HSet(ctx context.Context, hashKey, key, value string) (err erro
 	return
 }
 
+//HSetNx 如果hashkey不存在，则将key,value写入,
+func (c *Client) HSetNx(ctx context.Context, hashKey, key, value string) (success bool, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "HSetNx")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", hashKey)
+
+	log.Get(ctx).Debugf("[Redis:%s] HSetNx %s:%s", c.name, hashKey, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "HSetNx").Observe(duration.Seconds())
+	}()
+
+	_, err = conn.Do("HSETNX", hashKey, key, value)
+	if err == nil {
+		success = true
+	}
+
+	if err == redis.ErrNil {
+		// 已存在，写入失败，success默认值是false
+		err = nil
+	}
+	return
+}
+
 // HGet 获取 hash set 中指定的 key
 func (c *Client) HGet(ctx context.Context, hashKey, key string) (value string, err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "HGet")

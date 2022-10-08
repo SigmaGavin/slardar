@@ -202,6 +202,18 @@ func TestGet(t *testing.T) {
 
 	err = conn.Del(ctx, nKey)
 	assert.Nil(t, err)
+
+	// 第一次不存在则写入
+	hnKey := "_set_hnx_key_"
+	hnValue := "_test_hnx_value"
+	res, err := conn.HSetNx(ctx, key, hnKey, hnValue)
+	assert.Nil(t, err)
+	assert.True(t, res)
+
+	// 第二次写入失败
+	res, err = conn.HSetNx(ctx, key, hnKey, hnValue)
+	assert.Nil(t, err)
+	assert.True(t, !res)
 }
 
 func TestSet(t *testing.T) {
