@@ -35,6 +35,7 @@ const (
 	APPNacosContext = "NACOS_CONTEXT"
 	APPNacosIPAddr  = "NACOS_IPADDR"
 	APPNacosPort    = "NACOS_PORT"
+	APPLogLevel     = "LOG_LEVEL"
 )
 
 var runModeMap = map[string]RunMode{
@@ -83,6 +84,8 @@ var (
 	NacosPort int
 	// Hostname 主机名
 	Hostname = "localhost"
+	//LogLevel 日志等级
+	LogLevel = "debug"
 )
 
 var once = &sync.Once{}
@@ -144,6 +147,17 @@ func getDefaultConfFromEnv() {
 		}
 		NacosPort = nacosPortInt
 	}
+
+	logLevel := os.Getenv(APPLogLevel)
+	switch logLevel {
+	case "":
+		log.Println("env LOG_LEVEL is empty, use default debug")
+	case "trace", "debug", "info", "warn", "error", "fatal", "panic":
+		LogLevel = logLevel
+	default:
+		log.Fatal("invaild logLevel")
+	}
+
 }
 
 // GetDeployEnv 获取机器的环境

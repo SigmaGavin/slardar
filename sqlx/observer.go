@@ -38,7 +38,7 @@ func (o observer) ConnExecContext(ctx context.Context, conn driver.ExecerContext
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
 		"instance_id": env.InstanceID,
-	}).Infof("[sqlx] name: %s exec: %s args: %v, cost: %v", o.name, query, values(args), d)
+	}).Debugf("[sqlx] name: %s exec: %s args: %v, cost: %v", o.name, query, values(args), d)
 
 	table, cmd := parseSQL(query)
 	sqlDurations.WithLabelValues(o.name, table, cmd).Observe(d.Seconds())
@@ -69,7 +69,7 @@ func (o observer) ConnQueryContext(ctx context.Context, conn driver.QueryerConte
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
 		"instance_id": env.InstanceID,
-	}).Infof("[sqlx] name: %s query: %s args: %v cost: %v", o.name, query, values(args), d)
+	}).Debugf("[sqlx] name: %s query: %s args: %v cost: %v", o.name, query, values(args), d)
 
 	table, cmd := parseSQL(query)
 	sqlDurations.WithLabelValues(o.name, table, cmd).Observe(d.Seconds())
@@ -126,7 +126,7 @@ func (o observer) StmtExecContext(ctx context.Context, stmt driver.StmtExecConte
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
 		"instance_id": env.InstanceID,
-	}).Infof("[sqlx] name: %s exec stmt: %s, args: %v, cost: %v", o.name, query, values(args), d)
+	}).Debugf("[sqlx] name: %s exec stmt: %s, args: %v, cost: %v", o.name, query, values(args), d)
 
 	table, cmd := parseSQL(query)
 	sqlDurations.WithLabelValues(o.name, table, cmd+"-stmt").Observe(d.Seconds())
@@ -155,7 +155,7 @@ func (o observer) StmtQueryContext(ctx context.Context, stmt driver.StmtQueryCon
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
 		"instance_id": env.InstanceID,
-	}).Infof("[sqlx] name: %s, query stmt: %s, args: %v, cost: %v", o.name, query, values(args), d)
+	}).Debugf("[sqlx] name: %s, query stmt: %s, args: %v, cost: %v", o.name, query, values(args), d)
 
 	table, cmd := parseSQL(query)
 	sqlDurations.WithLabelValues(o.name, table, cmd+"-stmt").Observe(d.Seconds())
@@ -183,7 +183,7 @@ func (o observer) ConnBeginTx(ctx context.Context, conn driver.ConnBeginTx, txOp
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
 		"instance_id": env.InstanceID,
-	}).Infof("[sqlx] name: %s, begin, cost: %v", o.name, d)
+	}).Debugf("[sqlx] name: %s, begin, cost: %v", o.name, d)
 	sqlDurations.WithLabelValues(o.name, "", "begin").Observe(d.Seconds())
 	return
 }
@@ -205,7 +205,7 @@ func (o observer) TxCommit(ctx context.Context, tx driver.Tx) (err error) {
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
 		"instance_id": env.InstanceID,
-	}).Infof("[sqlx] name: %s, commit, cost: %v", o.name, d)
+	}).Debugf("[sqlx] name: %s, commit, cost: %v", o.name, d)
 	sqlDurations.WithLabelValues(o.name, "", "commit").Observe(d.Seconds())
 	return
 }
@@ -227,7 +227,7 @@ func (o observer) TxRollback(ctx context.Context, tx driver.Tx) (err error) {
 		"app_id":      env.ServiceName,
 		"env":         env.GetDeployEnv(env.ServiceMode),
 		"instance_id": env.InstanceID,
-	}).Infof("[sqldb] name:%s, rollback, cost: %v", o.name, d)
+	}).Debugf("[sqldb] name:%s, rollback, cost: %v", o.name, d)
 
 	sqlDurations.WithLabelValues(o.name, "", "rollback").Observe(d.Seconds())
 	return

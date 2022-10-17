@@ -9,6 +9,7 @@ package log
 
 import (
 	"context"
+	"log"
 	"sync"
 
 	"gitlab.hobot.cc/aidi/slardar/ctxkit"
@@ -34,10 +35,21 @@ var once = &sync.Once{}
 func Init() {
 	once.Do(func() {
 		logger = logrus.New()
-		if env.ServiceMode == env.LocalMode || env.ServiceMode == env.DevMode || env.ServiceMode == env.TestMode {
+		switch env.LogLevel {
+		case "trace":
+			logger.SetLevel(logrus.TraceLevel)
+		case "debug":
 			logger.SetLevel(logrus.DebugLevel)
-		} else {
+		case "info":
 			logger.SetLevel(logrus.InfoLevel)
+		case "error":
+			logger.SetLevel(logrus.ErrorLevel)
+		case "fatal":
+			logger.SetLevel(logrus.FatalLevel)
+		case "panic":
+			logger.SetLevel(logrus.PanicLevel)
+		default:
+			log.Fatal("unknown log level")
 		}
 		logger.SetFormatter(&logrus.JSONFormatter{TimestampFormat: "2006-01-02T15:04:05.999999999Z07:00"})
 	})
