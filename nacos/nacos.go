@@ -131,7 +131,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				log.Fatal("write config file error: " + err.Error())
 			}
 		}
-		watchLocalFile(fileName, configType, conf)
+		watchLocalFile(filename, configType, conf)
 		return
 	}
 
