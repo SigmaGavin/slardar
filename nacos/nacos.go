@@ -87,6 +87,7 @@ var v *viper.Viper
 func watchLocalFile(fileName, configType string, conf interface{}) {
 	v = viper.New()
 	v.SetConfigName(fileName)
+
 	v.SetConfigType(configType)
 	v.AddConfigPath(env.ConfPath)
 	if err := v.ReadInConfig(); err != nil {
@@ -131,7 +132,13 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				log.Fatal("write config file error: " + err.Error())
 			}
 		}
-		watchLocalFile(filename, configType, conf)
+		watchLocalFile(fileName, configType, conf)
+		if conf != nil {
+			err := v.Unmarshal(conf)
+			if err != nil {
+				log.Fatal("viper unmarshall error: " + err.Error())
+			}
+		}
 		return
 	}
 
