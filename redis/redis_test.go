@@ -242,6 +242,10 @@ func TestList(t *testing.T) {
 	err = conn.RPUSH(ctx, key, vright)
 	assert.Nil(t, err)
 
+	count, err := conn.Llen(ctx, key)
+	assert.Nil(t, err)
+	assert.Equal(t, count, 2)
+
 	v1, err := conn.LPOP(ctx, key)
 	assert.Nil(t, err)
 	assert.Equal(t, v1, vleft)

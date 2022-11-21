@@ -531,6 +531,29 @@ func (c *Client) RPOP(ctx context.Context, key string) (value string, err error)
 	return
 }
 
+// Llen 获取列表长度
+func (c *Client) Llen(ctx context.Context, key string) (value int, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "LLEN")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", key)
+
+	log.Get(ctx).Debugf("[Redis:%s] LLEN %s", c.name, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "LLEN").Observe(duration.Seconds())
+	}()
+
+	value, err = redis.Int(conn.Do("LLEN", key))
+	return
+}
+
 // Expire 设置过期时间，单位：秒
 func (c *Client) Expire(ctx context.Context, key string, ttl int32) (err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "Expire")
