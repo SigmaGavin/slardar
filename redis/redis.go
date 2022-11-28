@@ -54,19 +54,7 @@ func GetSync(name string) (lock *redsync.Redsync) {
 		return
 	}
 
-	name = strings.ToLower(name)
-	opt := option{
-		addr:     nacos.GetString("redis." + name + ".addr"),
-		password: nacos.GetString("redis." + name + ".password"),
-		db:       nacos.GetInt32("redis." + name + ".db"),
-		mode:     nacos.GetString("redis." + name + ".mode"),
-
-		maxActive:   50,                // 连接池最大连接数  n * 实例数 <= 1w
-		maxIdle:     20,                // 最大空闲连接数
-		MaxLifetime: 120 * time.Second, // 连接存活最长时间
-		IdleTimeout: 60 * time.Second,  // 空闲连接存活时长
-	}
-
+	opt := getOpt(name)
 	v, _, _ := sf.Do("pool", func() (interface{}, error) {
 		pool, err := newPool(opt)
 		if err != nil {
@@ -82,6 +70,42 @@ func GetSync(name string) (lock *redsync.Redsync) {
 	return v.(*redsync.Redsync)
 }
 
+// getOpt 获取连接池参数
+func getOpt(name string) option {
+	name = strings.ToLower(name)
+
+	maxActive := nacos.GetInt32("redis." + name + ".max_active")
+	if maxActive == 0 {
+		maxActive = 50
+	}
+
+	maxIdle := nacos.GetInt32("redis." + name + ".max_idle")
+	if maxIdle == 0 {
+		maxIdle = 20
+	}
+
+	maxLifetime := nacos.GetInt32("redis." + name + ".max_lifetime")
+	if maxLifetime == 0 {
+		maxLifetime = 120
+	}
+
+	idleTimeout := nacos.GetInt32("redis." + name + ".idle_timeout")
+	if idleTimeout == 0 {
+		idleTimeout = 60
+	}
+	return option{
+		addr:     nacos.GetString("redis." + name + ".addr"),
+		password: nacos.GetString("redis." + name + ".password"),
+		db:       nacos.GetInt32("redis." + name + ".db"),
+		mode:     nacos.GetString("redis." + name + ".mode"),
+
+		maxActive:   maxActive,                                // 连接池最大连接数  n * 实例数 <= 1w
+		maxIdle:     maxIdle,                                  // 最大空闲连接数
+		MaxLifetime: time.Duration(maxLifetime) * time.Second, // 连接存活最长时间
+		IdleTimeout: time.Duration(idleTimeout) * time.Second, // 空闲连接存活时长
+	}
+}
+
 // Get 获取指定
 func Get(name string) (conn *Client) {
 	lock.RLock()
@@ -92,19 +116,7 @@ func Get(name string) (conn *Client) {
 		return
 	}
 
-	name = strings.ToLower(name)
-	opt := option{
-		addr:     nacos.GetString("redis." + name + ".addr"),
-		password: nacos.GetString("redis." + name + ".password"),
-		db:       nacos.GetInt32("redis." + name + ".db"),
-		mode:     nacos.GetString("redis." + name + ".mode"),
-
-		maxActive:   50,                // 连接池最大连接数  n * 实例数 <= 1w
-		maxIdle:     20,                // 最大空闲连接数
-		MaxLifetime: 120 * time.Second, // 连接存活最长时间
-		IdleTimeout: 60 * time.Second,  // 空闲连接存活时长
-	}
-
+	opt := getOpt(name)
 	v, _, _ := sf.Do("", func() (interface{}, error) {
 		pool, err := newPool(opt)
 		if err != nil {
