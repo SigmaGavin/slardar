@@ -86,6 +86,11 @@ func Get(ctx context.Context, name string) *DB {
 		sdb.SetConnMaxLifetime(defaultConnMaxLifetime)
 		sdb.SetConnMaxIdleTime(defaultConnMaxIdleTime)
 
+		// sqlx的orm映射时会判断是否有字段缺失，同时有个unsafe开关，如果没有打开，就会panic，
+		// unsafe是在初始化db链接的时候指定的，可以通过调用db.Unsafe()方法返回一个打开unsafe开关的db实例
+		// 业务中存在select *代码时，必须开启
+		sdb = sdb.Unsafe()
+
 		db := &DB{sdb}
 
 		rwl.Lock()

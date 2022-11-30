@@ -7,6 +7,18 @@
 - 上报`opentracing`追踪数据
 - 汇总`prometheus`监控指标
 
+### Warning:
+
+1. 建表时，所有的数据库字段都应该设置`NOT NULL`和`DEFAULT`值
+
+2. `orm`对象的字段应该使用`db tag`映射
+
+3. 避免使用`select * from table_name`
+   * 注: 如果一定要使用`select *`，必须在创建`db`实例的时候设置`db.Unsafe()`(`v0.3.31`已以后已经默认开启)选项，否则在业务迭代时，先加数据库字段，再上线服务，中间存在空窗期，会报错。参考`https://fengqi.me/go/629.html`
+
+doc: https://horizonrobotics.feishu.cn/file/boxcnFhwQp6OTZkCaKSnYHDWhic
+
+
 ### 使用示例
 0. 数据库配置
 ```yaml
@@ -19,10 +31,10 @@ db_${name}_max_idle: 10
 `model`定义
 ```go
 type User struct {
-    ID         int
-    Name       string
-    Age        int
-    CreateTime time.Time
+    ID         int        `db:"id"`
+    Name       string     `db:"name"`
+    Age        int        `db:"age"`
+    CreateTime time.Time  `db:"ctime"`
 }
 
 // TableName 返回表名，必须实现
@@ -42,7 +54,7 @@ func QueryByID(ctx context.Context, id int64) (u User, err error) {
     // 选择某个数据库，可以支持多实例
     conn := sqlx.Get(ctx, "db1")
     
-    err = conn.GetContext(ctx, &u, "select * from users where id = ?", id)
+    err = conn.GetContext(ctx, &u, "select id,a,b,c... from users where id = ?", id)
     if err != nil {
     	if 
         return
@@ -54,7 +66,7 @@ func QueryByID(ctx context.Context, id int64) (u User, err error) {
 ```go
 func ListAll(ctx context.Context) (users []User, err error) {
     conn := sqlx.Get(ctx, "db2")
-    err = conn.SelectContext(ctx, &users, "select * from users order by id desc")
+    err = conn.SelectContext(ctx, &users, "select id,a,b,c... from users order by id desc")
     if err != nil {
         return
     }
@@ -219,12 +231,3 @@ func trans(ctx context.Context, conn *Tx) (err error) {
 }
 ```
 
-### Warning:
-
-1. 建表时，所有的数据库字段都应该设置`NOT NULL`和`DEFAULT`值
-
-2. `orm`对象的字段应该使用`db tag`映射
-
-3. `orm`对象的字段应该和表的字段一一对应，如果表中存在某个字段，而orm对象中不存在，则会报错。参考https://fengqi.me/go/629.html
-
-doc: https://horizonrobotics.feishu.cn/file/boxcnFhwQp6OTZkCaKSnYHDWhic

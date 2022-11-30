@@ -196,22 +196,13 @@ func TestMissingNames(t *testing.T) {
 			Email     string
 		}
 
-		// first_name text,
-		// last_name  text,
-		// email      text,
-		// added_at   timestamp default now()
-
 		pps := []PersonPlus{}
 		err := db.Select(&pps, "SELECT * FROM person")
-		if err == nil {
-			t.Error("Expected missing name from Select to fail, but it did not.")
-		}
+		assert.Nil(t, err)
 
 		pp := PersonPlus{}
 		err = db.Get(&pp, "SELECT * FROM person LIMIT 1")
-		if err == nil {
-			t.Error("Expected missing name Get to fail, but it did not.")
-		}
+		assert.Nil(t, err)
 
 		pps = []PersonPlus{}
 		rows, err := db.Query("SELECT * FROM person LIMIT 1")
@@ -225,34 +216,6 @@ func TestMissingNames(t *testing.T) {
 			t.Error("Expected missing name in StructScan to fail, but it did not.")
 		}
 		rows.Close()
-
-		// 这里的safe是针对MySQL查询出来的列在结构体中不存在的情况
-		// try various things with unsafe set
-		db = &DB{db.Unsafe()}
-		pps = []PersonPlus{}
-		err = db.Select(&pps, "SELECT * FROM person")
-		assert.Nil(t, err)
-
-		pp = PersonPlus{}
-		err = db.Get(&pp, "SELECT * FROM person LIMIT 1")
-		assert.Nil(t, err)
-
-		pps = []PersonPlus{}
-		rowsx, err := db.Queryx("SELECT * FROM person LIMIT 1")
-		assert.Nil(t, err)
-
-		rowsx.Next()
-		err = sqlx.StructScan(rowsx, &pps)
-		assert.Nil(t, err)
-		rowsx.Close()
-
-		nstmt, err := db.PrepareNamed(`SELECT * FROM person WHERE first_name != :name`)
-		assert.Nil(t, err)
-
-		pps = []PersonPlus{}
-		err = nstmt.Select(&pps, map[string]interface{}{"name": "Jason"})
-		assert.Nil(t, err)
-		assert.Equal(t, len(pps), 1)
 	})
 }
 
