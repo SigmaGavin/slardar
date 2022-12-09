@@ -1,5 +1,12 @@
 # `Nacos`配置中心
 
+## 更新日志
+
+`v0.3.16`
+* 配置文件使用`viper`映射器，在使用`conf struct`对象映射时，需要使用`mapstructure`标签
+* 如果是直接使用`struct`对象映射，则tag不能携带`.-`等特殊字符，如果一定携带则推荐使用`nacos.GetXX("a.b-c")`获取
+
+
 ## 接入手册
 
 ### 1. 在配置中心创建配置文件 
@@ -28,8 +35,12 @@ namespace := "model"       // 对应配置中心的namespace
 confName := "aidi.olympus" // 对应配置中心的配置名
 group := "DEFAULT_GROUP"   // 配置中心的
 filename := "config"       // 同步到本地的配置文件名
-conf := struct{}{}         // 程序中的配置映射对象，非yaml格式，可以传nil
+conf := struct{
+	LogLevel    string `mapstructure:"log_level"`
+	TestDotConf string `mapstructure:"test.dot.conf"`  // 📢📢📢 这种key携带特殊字符的，viper映射会忽略
+}{}         // 程序中的配置映射对象，非yaml格式，可以传nil
 nacos.Init(namespace, group, confName, filename, &conf)
+conf.TestDotConf = nacos.GetString("test.dot.conf")
 
 // 后续读取配置
 // conf.ThisIsA
