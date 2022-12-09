@@ -7,3 +7,4 @@ slardar/sqlx
 slardar/redis
 slardar/pkg/gmetrics
 slardar/pkg/coordinate
+slardar/pkg/xsync

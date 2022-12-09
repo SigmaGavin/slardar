@@ -613,7 +613,7 @@ func (c *Client) TTL(ctx context.Context, key string) (ttl int, err error) {
 }
 
 // Eval 运行脚本
-func (c *Client) Eval(ctx context.Context, script string, keys []string, argvs ...interface{}) (err error) {
+func (c *Client) Eval(ctx context.Context, script string, keys []string, argvs ...interface{}) (reply interface{}, err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "Eval")
 	defer span.Finish()
 	span.SetTag(string(ext.Component), "redis")
@@ -631,14 +631,15 @@ func (c *Client) Eval(ctx context.Context, script string, keys []string, argvs .
 		redisDurations.WithLabelValues(c.name, "Eval").Observe(duration.Seconds())
 	}()
 
-	args := make([]interface{}, 0, len(keys)+len(argvs))
-	for _, v := range keys {
-		argvs = append(argvs, v)
+	keysAndArgs := make([]interface{}, 0, len(keys)+len(argvs))
+	for _, key := range keys {
+		keysAndArgs = append(keysAndArgs, key)
 	}
-	args = append(args, argvs...)
+	keysAndArgs = append(keysAndArgs, argvs...)
 
-	// eval 返回值有多种
-	_, err = conn.Do("EVAL", script, len(keys), args)
+	// https://www.ucloud.cn/yun/37122.html
+	eval := redis.NewScript(len(keys), script)
+	reply, err = eval.Do(conn, keysAndArgs...) // eval 返回值有多种
 	return
 }
 
@@ -686,4 +687,9 @@ func (c *Client) Decr(ctx context.Context, key string, value int64) (result int6
 
 	result, err = redis.Int64(conn.Do("DECRBY", key, value))
 	return
+}
+
+// EvalInt64 解析eval返回值
+func EvalInt64(reply interface{}, err error) (int64, error) {
+	return redis.Int64(reply, err)
 }

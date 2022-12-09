@@ -2,8 +2,11 @@ package redis
 
 import (
 	"context"
+	"fmt"
 	"os"
+	"reflect"
 	"testing"
+	"time"
 
 	"github.com/gomodule/redigo/redis"
 	"github.com/rafaeljusto/redigomock"
@@ -253,4 +256,25 @@ func TestList(t *testing.T) {
 	v2, err := conn.RPOP(ctx, key)
 	assert.Nil(t, err)
 	assert.Equal(t, v2, vright)
+}
+
+func TestClient_Eval(t *testing.T) {
+	if os.Getenv("TEST_REDIS") != "1" {
+		t.Skip()
+	}
+
+	// 测试用例借鉴 https://github.com/gomodule/redigo/blob/master/redis/script_test.go#L52
+	conn := Get("default")
+	ctx := context.TODO()
+	script := fmt.Sprintf("--%d\nreturn {KEYS[1],KEYS[2],ARGV[1],ARGV[2]}", time.Now().UnixNano())
+	keys := []string{"key1", "key2"}
+	args := []interface{}{"arg1", "arg2"}
+	expect, err := conn.Eval(ctx, script, keys, args...)
+	assert.Nil(t, err)
+
+	reply := []interface{}{[]byte("key1"), []byte("key2"), []byte("arg1"), []byte("arg2")}
+
+	if !reflect.DeepEqual(expect, reply) {
+		t.Errorf("s.Do(c, ..); = %v, want %v", expect, reply)
+	}
 }
