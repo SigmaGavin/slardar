@@ -33,7 +33,13 @@ func newPool(opt option) (pool *redis.Pool, err error) {
 		MaxIdle:         int(opt.maxIdle),
 		MaxConnLifetime: opt.MaxLifetime,
 		IdleTimeout:     opt.IdleTimeout,
-		Dial:            func() (redis.Conn, error) { return dial(opt) },
+		// 在创建连接池的时候，需要把结构Pool中的Wait设置为true，表示等待 Wait
+		// 默认为false，为false时，表示如果连接池使用完，不需要等待连接释放，直接返回“redigo: connection pool exhausted”错误，
+		// Wait 为true时，如果连接池使用完，需要等待归还连接池，返回可用的连接对象。
+		// redis连接池默认连接数为200，QPS远远大于200且没有设置wait=True时，会出现"redigo: connection pool exhausted"错误
+		// doc: https://vearne.cc/archives/545
+		Wait: true,
+		Dial: func() (redis.Conn, error) { return dial(opt) },
 		TestOnBorrow: func(c redis.Conn, t time.Time) error {
 			_, err := c.Do("PING")
 			return err

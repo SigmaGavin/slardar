@@ -76,7 +76,7 @@ func getOpt(name string) option {
 
 	maxActive := nacos.GetInt32("redis." + name + ".max_active")
 	if maxActive == 0 {
-		maxActive = 50
+		maxActive = 200
 	}
 
 	maxIdle := nacos.GetInt32("redis." + name + ".max_idle")
