@@ -10,8 +10,8 @@ import (
 )
 
 type Conf struct {
-	A int32    `yaml:"a"`
-	B string   `yaml:"b"`
+	A int32  `yaml:"a"`
+	B string `yaml:"b"`
 }
 
 func TestInit(t *testing.T) {

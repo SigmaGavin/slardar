@@ -107,7 +107,7 @@ func watchLocalFile(fileName, configType string, conf interface{}) {
 
 // Init 初始化服务配置，从nacos中读取配置并反序列化到配置对象中
 // namespace、group和dataID分别为nacos中配置所在的命名空间、组和配置集唯一标识
-// fileName为从nacos同步到本地的配置文件名称，不包含文件后缀，只支持yaml格式
+// fileName为从nacos同步到本地的配置文件名称，不包含文件后缀，支持yaml、json、toml格式
 // conf为自定义的配置对象的指针
 // 传入conf对象会自动映射，如果是其他格式改对象可以不传(nil)
 func Init(namespace, group, dataID string, fileName string, conf interface{}) {
