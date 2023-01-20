@@ -359,6 +359,29 @@ func (c *Client) HGetAll(ctx context.Context, hashKey string) (list map[string]s
 	return
 }
 
+// HIncrBy hash set 增加 key 指定的哈希集中指定字段的数值
+func (c *Client) HIncrBy(ctx context.Context, hashKey, key string, value int64) (result int64, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "HIncrBy")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", hashKey)
+
+	log.Get(ctx).Debugf("[Redis:%s] HIncrBy %s:%s", c.name, hashKey, key)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "HIncrBy").Observe(duration.Seconds())
+	}()
+
+	result, err = redis.Int64(conn.Do("HINCRBY", hashKey, key, value))
+	return
+}
+
 // SAdd 为集合增加一个元素
 func (c *Client) SAdd(ctx context.Context, key, value string) (err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "SAdd")
@@ -692,4 +715,32 @@ func (c *Client) Decr(ctx context.Context, key string, value int64) (result int6
 // EvalInt64 解析eval返回值
 func EvalInt64(reply interface{}, err error) (int64, error) {
 	return redis.Int64(reply, err)
+}
+
+// Exists 指定的key是否存在
+func (c *Client) Exists(ctx context.Context, keys ...string) (result bool, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "Exists")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+	span.SetTag("redis.key", keys)
+
+	log.Get(ctx).Debugf("[Redis:%s] exists %s", c.name, keys)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "Exists").Observe(duration.Seconds())
+	}()
+
+	args := make([]interface{}, 0, len(keys))
+	for _, v := range keys {
+		args = append(args, v)
+	}
+
+	result, err = redis.Bool(conn.Do("EXISTS", args...))
+	return
 }
