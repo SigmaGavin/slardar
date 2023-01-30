@@ -278,3 +278,33 @@ func TestClient_Eval(t *testing.T) {
 		t.Errorf("s.Do(c, ..); = %v, want %v", expect, reply)
 	}
 }
+
+func TestClient_HIncrBy_Exists(t *testing.T) {
+	if os.Getenv("TEST_REDIS") != "1" {
+		t.Skip()
+	}
+	conn := Get("default")
+
+	ctx := context.TODO()
+	hkey := "_test_hash_key"
+	field := "_test_hash_field"
+	v, err := conn.HIncrBy(ctx, hkey, field, 1)
+	assert.Nil(t, err)
+	assert.Equal(t, int64(1), v)
+
+	v, err = conn.HIncrBy(ctx, hkey, field, 1)
+	assert.Nil(t, err)
+	assert.Equal(t, int64(2), v)
+
+	exists, err := conn.Exists(ctx, hkey)
+	assert.Nil(t, err)
+	assert.True(t, exists)
+
+	err = conn.Del(ctx, hkey)
+	assert.Nil(t, err)
+
+	exists, err = conn.Exists(ctx, hkey)
+	assert.Nil(t, err)
+	assert.False(t, exists)
+
+}
