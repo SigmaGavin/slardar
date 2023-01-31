@@ -10,11 +10,20 @@ import (
 )
 
 type Conf struct {
-	A int32  `yaml:"a"`
-	B string `yaml:"b"`
+	A int32  `mapstructure:"a"`
+	B string `mapstructure:"b"`
 }
 
-func TestInit(t *testing.T) {
+type YAMLConf struct {
+	Name    string                 `yaml:"name"`
+	Version string                 `yaml:"version"`
+	Age     int32                  `yaml:"age"`
+	Addr    map[string]string      `yaml:"addr"`
+	SecDary bool                   `yaml:"sec.dary"`
+	AddrEx  map[string]interface{} `yaml:"addr_ex"`
+}
+
+func TestInitMapStructure(t *testing.T) {
 	// 模拟设置环境变量
 	os.Setenv("APP_NAME", "test_app")
 	if os.Getenv("AITC_MODE") == "" {
@@ -47,4 +56,39 @@ func TestInit(t *testing.T) {
 
 	b := GetBool("f")
 	assert.True(t, b)
+}
+
+func TestInitYaml(t *testing.T) {
+	// 模拟设置环境变量
+	os.Setenv("APP_NAME", "test_app")
+	if os.Getenv("AITC_MODE") == "" {
+		os.Setenv("AITC_MODE", "dev")
+	}
+	// TODO 设置环境变量
+	env.Init()
+	log.Init()
+
+	// 非yaml格式可以conf对象为空，通过Get()方式获取配置
+	conf := new(YAMLConf)
+	Init("test", "DEFAULT_GROUP", "test2", "config2", conf)
+	s := GetString("name")
+	assert.Equal(t, s, "xxxxx")
+	assert.Equal(t, s, conf.Name)
+
+	i32 := GetInt32("age")
+	assert.Equal(t, i32, int32(32))
+	assert.Equal(t, i32, conf.Age)
+
+	f64 := GetFloat64("num")
+	assert.True(t, f64-1.78 < 0.000000001)
+
+	assert.Equal(t, conf.Addr["host"], "aaa")
+	assert.Equal(t, conf.Addr["port"], "bbb")
+
+	assert.Equal(t, conf.AddrEx["host"], "aaa")
+	assert.Equal(t, conf.AddrEx["port"], 888)
+
+	b := GetBool("sec.dary")
+	assert.True(t, b)
+	assert.Equal(t, b, conf.SecDary)
 }

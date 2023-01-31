@@ -7,11 +7,19 @@ Package nacos 提供AIDI PDT后端服务的统一配置
 package nacos
 
 import (
+	"encoding/json"
+	"errors"
 	"io/ioutil"
 	"log"
 	"os"
 	"path"
+	"path/filepath"
+	"reflect"
 	"strings"
+
+	"github.com/pelletier/go-toml"
+
+	"gopkg.in/yaml.v2"
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/nacos-group/nacos-sdk-go/clients"
@@ -97,12 +105,34 @@ func watchLocalFile(fileName, configType string, conf interface{}) {
 	v.WatchConfig()
 	v.OnConfigChange(func(in fsnotify.Event) {
 		if conf != nil {
-			err := v.Unmarshal(conf)
+			err := unmarshalStruct(filepath.Join(env.ConfPath, fileName), conf)
 			if err != nil {
 				log.Fatal("viper unmarshall error: " + err.Error())
 			}
 		}
 	})
+}
+
+func unmarshalStruct(fileName string, conf interface{}) error {
+	confType := reflect.TypeOf(conf).Elem()
+	if confType.NumField() == 0 {
+		return nil
+	}
+	content, err := ioutil.ReadFile(fileName)
+	if err != nil {
+		return err
+	}
+	firstField := confType.Field(0)
+	if firstField.Tag.Get("mapstructure") != "" {
+		return v.Unmarshal(conf)
+	} else if firstField.Tag.Get("yaml") != "" {
+		return yaml.Unmarshal(content, conf)
+	} else if firstField.Tag.Get("json") != "" {
+		return json.Unmarshal(content, conf)
+	} else if firstField.Tag.Get("toml") != "" {
+		return toml.Unmarshal(content, conf)
+	}
+	return errors.New("not supported struct tag")
 }
 
 // Init 初始化服务配置，从nacos中读取配置并反序列化到配置对象中
@@ -134,7 +164,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		}
 		watchLocalFile(fileName, configType, conf)
 		if conf != nil {
-			err := v.Unmarshal(conf)
+			err := unmarshalStruct(filename, conf)
 			if err != nil {
 				log.Fatal("viper unmarshall error: " + err.Error())
 			}
@@ -199,7 +229,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 
 	// 将配置文件内容反序列化到配置对象中
 	if conf != nil {
-		err := v.Unmarshal(conf)
+		err := unmarshalStruct(filename, conf)
 		if err != nil {
 			log.Fatal("viper unmarshall error: " + err.Error())
 		}
