@@ -2,6 +2,9 @@
 
 ## 更新日志
 
+`v0.4.6`
+* 兼容`viper`、`yaml`、`json`、`toml`来映射结构体，历史配置不再需要将标签改为`mapstructure`
+
 `v0.3.16`
 * 配置文件使用`viper`映射器，在使用`conf struct`对象映射时，需要使用`mapstructure`标签
 * 如果是直接使用`struct`对象映射，则tag不能携带`.-`等特殊字符，如果一定携带则推荐使用`nacos.GetXX("a.b-c")`获取
