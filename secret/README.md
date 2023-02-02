@@ -5,6 +5,9 @@
 `v0.4.2`
 * 首次添加
 
+`v0.4.7`
+* 增加多个Get类型的接口
+
 ## 接入手册
 
 ### 1. 代码中使用
@@ -18,6 +21,7 @@ import (
 )
 
 // 这里的key请找DBA进行分配，申请流程参见 https://horizonrobotics.feishu.cn/wiki/wikcnmasLIzcnLUDttV9Tt8DqEc#Fug8dU00Mo4u2IxqbvwcEd2rnbb
-mysqlAddrs := secret.Get("infra.config.mysql.AAI.uni_api")
+secret.Init()
+mysqlAddrs := secret.GetString("infra.config.mysql.AAI.uni_api")
 
 ```

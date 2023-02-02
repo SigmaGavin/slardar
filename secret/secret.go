@@ -1,12 +1,15 @@
 package secret
 
 import (
+	"io/ioutil"
 	"log"
 	"os"
+	"path/filepath"
 	"sync"
 
+	"github.com/spf13/viper"
+
 	"gitlab.hobot.cc/aidi/slardar/nacos"
-	"gopkg.in/yaml.v2"
 
 	"github.com/nacos-group/nacos-sdk-go/clients"
 	"github.com/nacos-group/nacos-sdk-go/common/constant"
@@ -15,15 +18,13 @@ import (
 )
 
 var once sync.Once
-var secrets map[string][]string
+var v *viper.Viper
 
-// Get retrieve database information from secret store
-// for mysql, return a connection string like user:password@tcp(xx.xxx.xxx.xx:3306)/db_name
-// for redis, return four string like "xx.xxx.xxx.xx:6379,yy.yyy.yyy.yy:6379,zz.zzz.zzz.zz:6379", "password", "db_index", "master"
-// the last string indicate the redis cluster mode, for master-slave it returns master, for sentinel, in returns empty
-// for mongo, return a connection string like user:password@xx.xxx.xxx.xx:27017,yy.yyy.yyy.yy:27017,zz.zzz.zzz.zz:27017/db_name
-func Get(key string) []string {
+// Init retrieve database information from secret store
+func Init() {
 	once.Do(func() {
+		fileName := "secret"
+		filePath := filepath.Join("/tmp/nacos", fileName)
 		os.Mkdir("/tmp/nacos", 0755)
 		cc := &constant.ClientConfig{
 			NamespaceId:         "infra",
@@ -62,17 +63,36 @@ func Get(key string) []string {
 			log.Fatal("get nacos config client error: " + err.Error())
 		}
 		content, err := cli.GetConfig(vo.ConfigParam{
-			DataId: "secret",
+			DataId: fileName,
 			Group:  "DEFAULT_GROUP",
 		})
 		if err != nil {
 			log.Fatal("get nacos config error: " + err.Error())
 		}
-		err = yaml.Unmarshal([]byte(content), &secrets)
+		err = ioutil.WriteFile(filePath, []byte(content), 0644)
 		if err != nil {
-			log.Fatal("yaml unmarshall error: " + err.Error())
+			log.Fatal("write secret file error: " + err.Error())
+		}
+		v = viper.New()
+		v.SetConfigName(fileName)
+		v.SetConfigType("yaml")
+		v.AddConfigPath("/tmp/nacos/")
+		if err := v.ReadInConfig(); err != nil {
+			log.Fatal("viper read config error: " + err.Error())
 		}
 		return
 	})
-	return secrets[key]
+	return
+}
+
+func GetString(key string) string {
+	return v.GetString(key)
+}
+
+func GetStringArray(key string) []string {
+	return v.GetStringSlice(key)
+}
+
+func GetStringMap(key string) map[string]string {
+	return v.GetStringMapString(key)
 }
