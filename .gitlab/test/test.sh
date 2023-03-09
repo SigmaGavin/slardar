@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/env sh
 
 # This is a tools shell script
 # used by Makefile commands
@@ -12,8 +12,8 @@ export TEST_MARIADB="1"
 export TEST_REDIS="1"
 export GOPROXY="https://goproxy.cn,direct"
 
+# cd "$(dirname "${BASH_SOURCE[0]}")" &&
 SLARDAR_HOME=$(
-    cd "$(dirname "${BASH_SOURCE[0]}")" &&
         cd ../.. &&
         pwd
 )

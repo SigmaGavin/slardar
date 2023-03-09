@@ -4,5 +4,5 @@
 
 [说明](https://horizonrobotics.feishu.cn/wiki/wikcnoq9RwTp6BK2BRGkS30ol1g)
 
-- golang版本: `v1.16.x or above`
-- cicd镜像: `hub.hobot.cc/builder/data_pipeline_docker:v3`
+- golang版本: `v1.18.x or above`
+- cicd镜像: `hub.hobot.cc/builder/slardar_cicd:v0.2.1`

@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx/reflectx"
 )
 
@@ -155,4 +156,21 @@ func deletex(ctx context.Context, db mapExecer, m Modeler) (result sql.Result, e
 // IsNoRowErr 判断是否no row
 func IsNoRowErr(err error) bool {
 	return sql.ErrNoRows == err
+}
+
+const (
+	ErrMySQLDupEntry            = 1062
+	ErrMySQLDupEntryWithKeyName = 1586
+)
+
+// IsUniqueKeyError 判断是否是唯一主键冲突
+// https://github.com/go-gorm/gorm/issues/2594
+func IsUniqueKeyError(err error) bool {
+	if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+		if mysqlErr.Number == ErrMySQLDupEntry ||
+			mysqlErr.Number == ErrMySQLDupEntryWithKeyName {
+			return true
+		}
+	}
+	return false
 }

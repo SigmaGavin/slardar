@@ -47,6 +47,7 @@ func mockGin() (*gin.Context, *httptest.ResponseRecorder) {
 	c.Request = req
 	return c, w
 }
+
 func TestParseToken(t *testing.T) {
 	ctx, _ := mockGin()
 	// ctx.Request.Header.Set("x-forwarded-token", token)

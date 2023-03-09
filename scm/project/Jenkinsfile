@@ -21,7 +21,7 @@ pipeline {
                         - name: CONTAINER_ENV_VAR
                           value: prepare
                     - name: test
-                      image: hub.hobot.cc/builder/slardar_cicd:v0.1.11
+                      image: hub.hobot.cc/builder/slardar_cicd:v0.2.1
                       command:
                       - cat
                       tty: true

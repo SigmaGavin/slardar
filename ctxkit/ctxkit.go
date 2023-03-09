@@ -24,6 +24,12 @@ const (
 	StartTimeKey
 	// TokenKey http request cookie中的token信息
 	TokenKey
+	// AccessHashUIDKey ctx中请求用户hash ID标识
+	AccessHashUIDKey
+	// AccessTenantIDKey 租户id
+	AccessTenantIDKey
+	// AccessTenantNameKey 租户name
+	AccessTenantNameKey
 )
 
 func GetTraceID(ctx context.Context) string {
@@ -58,6 +64,17 @@ func SetAccessUID(ctx context.Context, uid int64) context.Context {
 	return context.WithValue(ctx, AccessUIDKey, uid)
 }
 
+// GetAccessHashUID 获取hash UID
+func GetAccessHashUID(ctx context.Context) int64 {
+	uid, _ := ctx.Value(AccessHashUIDKey).(int64)
+	return uid
+}
+
+// SetAccessHashUID 设置Hash UID
+func SetAccessHashUID(ctx context.Context, uid int64) context.Context {
+	return context.WithValue(ctx, AccessHashUIDKey, uid)
+}
+
 // GetAccessUName 获取用户名
 func GetAccessUName(ctx context.Context) string {
 	uname, _ := ctx.Value(AccessUNameKey).(string)
@@ -70,23 +87,27 @@ func SetAccessUName(ctx context.Context, name string) context.Context {
 }
 
 // GetAccessOUID 获取 ou id
+// Deprecated: Use GetAccessTenantID instead.
 func GetAccessOUID(ctx context.Context) int {
 	oID, _ := ctx.Value(AccessOUIDKey).(int)
 	return oID
 }
 
 // SetAccessOUID 设置 ou id
+// Deprecated: Use SetAccessTenantID instead.
 func SetAccessOUID(ctx context.Context, id int) context.Context {
 	return context.WithValue(ctx, AccessOUIDKey, id)
 }
 
 // GetAccessOUName 获取ou name
+// Deprecated: Use GetAccessTenantName instead.
 func GetAccessOUName(ctx context.Context) string {
 	oName, _ := ctx.Value(AccessOUNameKey).(string)
 	return oName
 }
 
 // SetAccessOUName 设置ou name
+// Deprecated: Use SetAccessTenantName instead.
 func SetAccessOUName(ctx context.Context, name string) context.Context {
 	return context.WithValue(ctx, AccessOUNameKey, name)
 }
@@ -122,4 +143,26 @@ func SetToken(ctx context.Context, name string) context.Context {
 func GetToken(ctx context.Context) (name string) {
 	name, _ = ctx.Value(TokenKey).(string)
 	return
+}
+
+// GetAccessTenantID 获取租户id
+func GetAccessTenantID(ctx context.Context) int {
+	oID, _ := ctx.Value(AccessTenantIDKey).(int)
+	return oID
+}
+
+// SetAccessTenantID 设置租户 id
+func SetAccessTenantID(ctx context.Context, id int) context.Context {
+	return context.WithValue(ctx, AccessTenantIDKey, id)
+}
+
+// GetAccessTenantName 获取租户 name
+func GetAccessTenantName(ctx context.Context) string {
+	oName, _ := ctx.Value(AccessTenantNameKey).(string)
+	return oName
+}
+
+// SetAccessTenantName 设置租户 name
+func SetAccessTenantName(ctx context.Context, name string) context.Context {
+	return context.WithValue(ctx, AccessTenantNameKey, name)
 }
