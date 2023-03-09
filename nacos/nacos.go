@@ -92,7 +92,7 @@ var (
 var v *viper.Viper
 
 // 监听本地配置文件
-func watchLocalFile(fileName, configType string, conf interface{}) {
+func watchLocalFile(fileName, configType, configSuffix string, conf interface{}) {
 	v = viper.New()
 	v.SetConfigName(fileName)
 
@@ -105,7 +105,7 @@ func watchLocalFile(fileName, configType string, conf interface{}) {
 	v.WatchConfig()
 	v.OnConfigChange(func(in fsnotify.Event) {
 		if conf != nil {
-			err := unmarshalStruct(filepath.Join(env.ConfPath, fileName), conf)
+			err := unmarshalStruct(filepath.Join(env.ConfPath, fileName+configSuffix), conf)
 			if err != nil {
 				log.Fatal("viper unmarshall error: " + err.Error())
 			}
@@ -162,7 +162,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				log.Fatal("write config file error: " + err.Error())
 			}
 		}
-		watchLocalFile(fileName, configType, conf)
+		watchLocalFile(fileName, configType, configSuffix, conf)
 		if conf != nil {
 			err := unmarshalStruct(filename, conf)
 			if err != nil {
@@ -225,7 +225,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 		log.Fatal("write config file error: " + err.Error())
 	}
 
-	watchLocalFile(fileName, configType, conf)
+	watchLocalFile(fileName, configType, configSuffix, conf)
 
 	// 将配置文件内容反序列化到配置对象中
 	if conf != nil {
