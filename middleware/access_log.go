@@ -30,7 +30,7 @@ func GinAccessLog() gin.HandlerFunc {
 		c.Next()
 
 		endTime := time.Now()
-		accessLog["latency"] = endTime.Sub(startTime).String()
+		accessLog["latency"] = endTime.Sub(startTime).Microseconds()
 		accessLog["method"] = c.Request.Method
 		statusCode := c.Writer.Status()
 		accessLog["status_code"] = statusCode
