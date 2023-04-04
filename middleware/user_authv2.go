@@ -8,6 +8,7 @@ import (
 
 	"gitlab.hobot.cc/aidi/slardar/ctxkit"
 	"gitlab.hobot.cc/aidi/slardar/log"
+	"gitlab.hobot.cc/aidi/slardar/secret"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v4"
@@ -53,24 +54,31 @@ type CustomClaims struct {
 // UserAuthV2 auth v2版本，基于JWT认证方式
 // 参考: https://github.com/golang-jwt/jwt
 // V2开始，所有的token都是在http header{ Authorization： Bearer ... }
+// 注意：这里只是获取和解析token，并没有强制校验是否登录，如果业务方想要鉴权，可以使用gin group()分类请求，再针对需要登录的请求加LoginCheck()中间件
 func UserAuthV2() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token, err := request.AuthorizationHeaderExtractor.ExtractToken(c.Request)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{
-				"code": 2,
-				"msg":  err.Error(),
-			})
+		if err != nil && err != request.ErrNoTokenInRequest {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"code": 1, "msg": err.Error()})
 			return
 		}
 
 		ctx := c.Request.Context()
+		if err != nil { // 兼容Cookie
+			if ck, e := c.Request.Cookie(CookieTokenName); e == nil {
+				token = ck.Value
+				log.Get(ctx).Debugf("[auth][compatible] get token from cookie: %s - url: %s", CookieTokenName, c.Request.URL.Path) // 增加warning日志,推动原cookie 传递token方式调整
+			}
+		}
+
+		if len(token) == 0 {
+			return
+		}
+
+		// 解析token
 		userinfo, err := parseTokenV2(ctx, token)
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{
-				"code": 2,
-				"msg":  err.Error(),
-			})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"code": 11, "msg": err.Error()})
 			return
 		}
 
@@ -92,18 +100,20 @@ func UserAuthV2() gin.HandlerFunc {
 
 // getVerifyKey 解析token的public key
 func getVerifyKey() (key *rsa.PublicKey, err error) {
-	// TODO 从nacos secret中获取
-	verifyBytes := []byte("-----BEGIN PUBLIC KEY-----\n" +
-		"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\n" +
-		"fGnJm6gOdrj8ym3rFkEU/wT8RDtnSgFEZOQpHEgQ7JL38xUfU0Y3g6aYw9QT0hJ7\n" +
-		"mCpz9Er5qLaMXJwZxzHzAahlfA0icqabvJOMvQtzD6uQv6wPEyZtDTWiQi9AXwBp\n" +
-		"HssPnpYGIn20ZZuNlX2BrClciHhCPUIIZOQn/MmqTD31jSyjoQoV7MhhMTATKJx2\n" +
-		"XrHhR+1DcKJzQBSTAGnpYVaqpsARap+nwRipr3nUTuxyGohBTSmjJ2usSeQXHI3b\n" +
-		"ODIRe1AuTyHceAbewn8b462yEWKARdpd9AjQW5SIVPfdsz5B6GlYQ5LdYKtznTuy\n" +
-		"7wIDAQAB\n" +
-		"-----END PUBLIC KEY-----")
+	publicKey := secret.GetString("slardar.token.key")
+	if publicKey == "" {
+		publicKey = `-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41
+fGnJm6gOdrj8ym3rFkEU/wT8RDtnSgFEZOQpHEgQ7JL38xUfU0Y3g6aYw9QT0hJ7
+mCpz9Er5qLaMXJwZxzHzAahlfA0icqabvJOMvQtzD6uQv6wPEyZtDTWiQi9AXwBp
+HssPnpYGIn20ZZuNlX2BrClciHhCPUIIZOQn/MmqTD31jSyjoQoV7MhhMTATKJx2
+XrHhR+1DcKJzQBSTAGnpYVaqpsARap+nwRipr3nUTuxyGohBTSmjJ2usSeQXHI3b
+ODIRe1AuTyHceAbewn8b462yEWKARdpd9AjQW5SIVPfdsz5B6GlYQ5LdYKtznTuy
+7wIDAQAB
+-----END PUBLIC KEY-----`
+	}
 
-	key, err = jwt.ParseRSAPublicKeyFromPEM(verifyBytes)
+	key, err = jwt.ParseRSAPublicKeyFromPEM([]byte(publicKey))
 	return
 }
 
@@ -150,4 +160,18 @@ func parseTokenV2(ctx context.Context, token string) (userinfo UserInfoV2, err e
 	userinfo.Organization = claim.Tenant
 
 	return
+}
+
+// LoginCheck 登录校验，可以配合UserAuthV2()使用
+func LoginCheck() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		ctx := c.Request.Context()
+		uid := ctxkit.GetAccessUID(ctx)
+		if uid < 1 {
+			c.JSON(http.StatusUnauthorized, gin.H{"code": 1, "msg": "must login"})
+			return
+		}
+
+		c.Next()
+	}
 }

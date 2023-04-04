@@ -16,7 +16,7 @@ func main() {
     client, err := opa.NewClient(env.ServiceName,
         WithDebug(true),
         WithLongPollTimeoutSeconds(10),
-        WithOpaURL(opaURLOfDev),
+        WithOpaURL(opaURLOfDev),  // 当私有化部署时，可以直接从环境变量SLARDAR.OPA.URL中获取
         WithMinDelaySeconds(10),
         WithMaxDelaySeconds(20),
     )

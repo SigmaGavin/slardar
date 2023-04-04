@@ -11,6 +11,7 @@ import (
 	"gitlab.hobot.cc/aidi/slardar/env"
 	"gitlab.hobot.cc/aidi/slardar/log"
 	"gitlab.hobot.cc/aidi/slardar/nacos"
+	"gitlab.hobot.cc/aidi/slardar/secret"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -23,6 +24,7 @@ func init() {
 	// TODO 设置环境变量
 	env.Init()
 	log.Init()
+	secret.Init()
 }
 
 var (

@@ -324,9 +324,16 @@ func Decision(ctx context.Context, resource InputResource) (result bool, err err
 		return
 	}
 
+	// 401: token 检查失败 403 权限校验未通过
 	decision, ok := data.Result.(map[string]interface{})
 	if !ok {
 		err = errors.New("opa/decision result assert failed, result not rego.ResultSet")
+		return
+	}
+
+	check, ok := decision["http_status"].(int)
+	if ok && check == 401 {
+		err = errors.New("token is invalid")
 		return
 	}
 
