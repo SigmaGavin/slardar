@@ -2,7 +2,6 @@
 Package nacos 提供AIDI PDT后端服务的统一配置
 
 包括从nacos配置中心拉取服务配置、服务配置变更后的自动更新
-
 */
 package nacos
 
@@ -23,6 +22,7 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/nacos-group/nacos-sdk-go/clients"
+	"github.com/nacos-group/nacos-sdk-go/clients/config_client"
 	"github.com/nacos-group/nacos-sdk-go/common/constant"
 	"github.com/nacos-group/nacos-sdk-go/vo"
 	"github.com/spf13/viper"
@@ -135,6 +135,51 @@ func unmarshalStruct(fileName string, conf interface{}) error {
 	return errors.New("not supported struct tag")
 }
 
+func FetchConfig(namespace, group, dataID string) (cli config_client.IConfigClient, content string, err error) {
+	// 拉取nacos远程配置
+	cc := &constant.ClientConfig{
+		NamespaceId:         namespace,
+		AppName:             env.AppName,
+		NotLoadCacheAtStart: true,
+		TimeoutMs:           3000,
+		LogLevel:            "info",
+		LogDir:              "/tmp/nacos/log",
+		CacheDir:            "/tmp/nacos/cache",
+		RotateTime:          "12h",
+		MaxAge:              3,
+		Username:            "nacos_readonly",
+		Password:            "nacos_password",
+	}
+	var serverConf constant.ServerConfig
+	if env.UseUserNacosConf() {
+		serverConf = constant.ServerConfig{
+			Scheme:      env.NacosScheme,
+			ContextPath: env.NacosContext,
+			IpAddr:      env.NacosIPAddr,
+			Port:        uint64(env.NacosPort),
+		}
+	} else {
+		sc, ok := SCMap[env.ServiceMode]
+		if !ok {
+			log.Fatal("get nacos service config error")
+		}
+		serverConf = sc
+	}
+	log.Printf("using nacos service config: %+v", serverConf)
+	cli, err = clients.NewConfigClient(vo.NacosClientParam{
+		ClientConfig:  cc,
+		ServerConfigs: []constant.ServerConfig{serverConf},
+	})
+	if err != nil {
+		log.Fatal("get nacos config client error: " + err.Error())
+	}
+	content, err = cli.GetConfig(vo.ConfigParam{
+		DataId: dataID,
+		Group:  group,
+	})
+	return cli, content, err
+}
+
 // Init 初始化服务配置，从nacos中读取配置并反序列化到配置对象中
 // namespace、group和dataID分别为nacos中配置所在的命名空间、组和配置集唯一标识
 // fileName为从nacos同步到本地的配置文件名称，不包含文件后缀，支持yaml、json、toml格式
@@ -174,47 +219,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 
 	os.Mkdir("/tmp/nacos", 0755)
 
-	// 拉取nacos远程配置
-	cc := &constant.ClientConfig{
-		NamespaceId:         namespace,
-		AppName:             env.AppName,
-		NotLoadCacheAtStart: true,
-		TimeoutMs:           3000,
-		LogLevel:            "info",
-		LogDir:              "/tmp/nacos/log",
-		CacheDir:            "/tmp/nacos/cache",
-		RotateTime:          "12h",
-		MaxAge:              3,
-		Username:            "nacos_readonly",
-		Password:            "nacos_password",
-	}
-	var serverConf constant.ServerConfig
-	if env.UseUserNacosConf() {
-		serverConf = constant.ServerConfig{
-			Scheme:      env.NacosScheme,
-			ContextPath: env.NacosContext,
-			IpAddr:      env.NacosIPAddr,
-			Port:        uint64(env.NacosPort),
-		}
-	} else {
-		sc, ok := SCMap[env.ServiceMode]
-		if !ok {
-			log.Fatal("get nacos service config error")
-		}
-		serverConf = sc
-	}
-	log.Printf("using nacos service config: %+v", serverConf)
-	cli, err := clients.NewConfigClient(vo.NacosClientParam{
-		ClientConfig:  cc,
-		ServerConfigs: []constant.ServerConfig{serverConf},
-	})
-	if err != nil {
-		log.Fatal("get nacos config client error: " + err.Error())
-	}
-	content, err := cli.GetConfig(vo.ConfigParam{
-		DataId: dataID,
-		Group:  group,
-	})
+	cli, content, err := FetchConfig(namespace, group, dataID)
 	if err != nil {
 		log.Fatal("get nacos config error: " + err.Error())
 	}
