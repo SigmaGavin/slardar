@@ -71,27 +71,31 @@ func GetSync(name string) (lock *redsync.Redsync) {
 }
 
 // getOpt 获取连接池参数
+// 当redis QPS过高时，如果redis连接池设置的不合理则会出现
+// "Cannot assign requested address" 错误
+// 同时物理机的TIME_WAIT也会增加
+// https://github.com/willdonggg/tech-blog/blob/master/Cannot%20assign%20requested%20address.md
 func getOpt(name string) option {
 	name = strings.ToLower(name)
 
 	maxActive := nacos.GetInt32("redis." + name + ".max_active")
 	if maxActive == 0 {
-		maxActive = 200
+		maxActive = 1000
 	}
 
 	maxIdle := nacos.GetInt32("redis." + name + ".max_idle")
 	if maxIdle == 0 {
-		maxIdle = 20
+		maxIdle = 1000
 	}
 
 	maxLifetime := nacos.GetInt32("redis." + name + ".max_lifetime")
 	if maxLifetime == 0 {
-		maxLifetime = 120
+		maxLifetime = 600
 	}
 
 	idleTimeout := nacos.GetInt32("redis." + name + ".idle_timeout")
 	if idleTimeout == 0 {
-		idleTimeout = 60
+		idleTimeout = 600
 	}
 	return option{
 		addr:     nacos.GetString("redis." + name + ".addr"),
@@ -127,6 +131,10 @@ func Get(name string) (conn *Client) {
 			pool: pool,
 			name: name,
 		}
+		registerStats(name, c)
+
+		lock.Lock()
+		defer lock.Unlock()
 		clients[name] = c
 
 		return c, nil
