@@ -136,7 +136,7 @@ func Lock(ctx context.Context, name string, key string, exp int32) (Item, error)
 	ts := time.Now().UnixNano()
 	success, err := conn.SetNx(ctx, keyFmt(key), fmt.Sprint(ts), exp*1000)
 	if err != nil || !success {
-		return 0, nil
+		return 0, err
 	}
 
 	return Item(ts), nil
