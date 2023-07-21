@@ -44,7 +44,7 @@ func TestDecision(t *testing.T) {
 
 	// 1. 细粒度(仅限队列和bucket)  队列读写
 	input := InputResource{
-		Action:  "READ",
+		Action:  "VIEW",
 		Project: "test2022233",
 		ResID:   "test_queue",
 		Type:    "queue",
@@ -56,9 +56,9 @@ func TestDecision(t *testing.T) {
 	assert.True(t, allowed)
 
 	input = InputResource{
-		Action:  "READ",
+		Action:  "VIEW",
 		Project: "test2022233",
-		ResID:   "test_quque222",
+		ResID:   "devicetest",
 		Type:    "queue",
 	}
 	allowed, err = Decision(ctx, input)

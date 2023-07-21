@@ -156,7 +156,7 @@ func (c *Client) Get(ctx context.Context, key string) (value string, err error) 
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] Get %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] Get %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -179,7 +179,7 @@ func (c *Client) Set(ctx context.Context, key, value string) (err error) {
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] Set %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] Set %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -204,7 +204,7 @@ func (c *Client) SetPx(ctx context.Context, key string, value string, expire int
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] SetPx %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] SetPx %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -228,7 +228,7 @@ func (c *Client) SetNx(ctx context.Context, key string, value string, expire int
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] SetNx %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] SetNx %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -260,7 +260,7 @@ func (c *Client) Del(ctx context.Context, key string) (err error) {
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] Del %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] Del %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -283,7 +283,7 @@ func (c *Client) HSet(ctx context.Context, hashKey, key, value string) (err erro
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", hashKey)
 
-	log.Get(ctx).Debugf("[Redis:%s] HSet %s:%s", c.name, hashKey, key)
+	log.Get(ctx).Infof("[Redis:%s] HSet %s:%s", c.name, hashKey, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -306,7 +306,7 @@ func (c *Client) HGet(ctx context.Context, hashKey, key string) (value string, e
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", hashKey)
 
-	log.Get(ctx).Debugf("[Redis:%s] HGet %s:%s", c.name, hashKey, key)
+	log.Get(ctx).Infof("[Redis:%s] HGet %s:%s", c.name, hashKey, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -329,7 +329,7 @@ func (c *Client) HDel(ctx context.Context, hashKey, key string) (err error) {
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", hashKey)
 
-	log.Get(ctx).Debugf("[Redis:%s] HDel %s:%s", c.name, hashKey, key)
+	log.Get(ctx).Infof("[Redis:%s] HDel %s:%s", c.name, hashKey, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -352,7 +352,7 @@ func (c *Client) HGetAll(ctx context.Context, hashKey string) (list map[string]s
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", hashKey)
 
-	log.Get(ctx).Debugf("[Redis:%s] HGetAll %s", c.name, hashKey)
+	log.Get(ctx).Infof("[Redis:%s] HGetAll %s", c.name, hashKey)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -375,7 +375,7 @@ func (c *Client) HIncrBy(ctx context.Context, hashKey, key string, value int64) 
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", hashKey)
 
-	log.Get(ctx).Debugf("[Redis:%s] HIncrBy %s:%s", c.name, hashKey, key)
+	log.Get(ctx).Infof("[Redis:%s] HIncrBy %s:%s", c.name, hashKey, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -398,7 +398,7 @@ func (c *Client) SAdd(ctx context.Context, key, value string) (err error) {
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] SAdd %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] SAdd %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -421,7 +421,7 @@ func (c *Client) SRem(ctx context.Context, key, value string) (err error) {
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] SRem %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] SRem %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -444,7 +444,7 @@ func (c *Client) SIsMember(ctx context.Context, key, value string) (isMember int
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] SIsMember %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] SIsMember %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -467,7 +467,7 @@ func (c *Client) SMembers(ctx context.Context, key string) (list []string, err e
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] SMembers %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] SMembers %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -490,7 +490,7 @@ func (c *Client) LPUSH(ctx context.Context, key, value string) (err error) {
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] LPUSH %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] LPUSH %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -513,7 +513,7 @@ func (c *Client) RPUSH(ctx context.Context, key, value string) (err error) {
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] RPUSH %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] RPUSH %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -536,7 +536,7 @@ func (c *Client) LPOP(ctx context.Context, key string) (value string, err error)
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] LPOP %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] LPOP %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -559,7 +559,7 @@ func (c *Client) RPOP(ctx context.Context, key string) (value string, err error)
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] RPOP %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] RPOP %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -582,7 +582,7 @@ func (c *Client) Llen(ctx context.Context, key string) (value int, err error) {
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] LLEN %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] LLEN %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -605,7 +605,7 @@ func (c *Client) Expire(ctx context.Context, key string, ttl int32) (err error) 
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] Expire %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] Expire %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -628,7 +628,7 @@ func (c *Client) TTL(ctx context.Context, key string) (ttl int, err error) {
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] TTL %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] TTL %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -651,7 +651,7 @@ func (c *Client) Eval(ctx context.Context, script string, keys []string, argvs .
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.script", script)
 
-	log.Get(ctx).Debugf("[Redis:%s] TTL %s", c.name, script)
+	log.Get(ctx).Infof("[Redis:%s] TTL %s", c.name, script)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -682,7 +682,7 @@ func (c *Client) Incr(ctx context.Context, key string, value int64) (result int6
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] incr %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] incr %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -705,7 +705,7 @@ func (c *Client) Decr(ctx context.Context, key string, value int64) (result int6
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", key)
 
-	log.Get(ctx).Debugf("[Redis:%s] decr %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] decr %s", c.name, key)
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -733,7 +733,7 @@ func (c *Client) Exists(ctx context.Context, keys ...string) (result bool, err e
 	span.SetTag(string(ext.DBInstance), c.name)
 	span.SetTag("redis.key", keys)
 
-	log.Get(ctx).Debugf("[Redis:%s] exists %s", c.name, keys)
+	log.Get(ctx).Infof("[Redis:%s] exists %s", c.name, keys)
 
 	start := time.Now()
 	conn := c.pool.Get()

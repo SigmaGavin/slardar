@@ -293,7 +293,7 @@ func Decision(ctx context.Context, resource InputResource) (result bool, err err
 		},
 	}
 	if client.opt.debug {
-		log.Get(ctx).Debugf("[opa][decision] input: %s", input.String())
+		log.Get(ctx).Infof("[opa][decision] input: %s", input.String())
 	}
 
 	if client == nil {
@@ -345,7 +345,7 @@ func Decision(ctx context.Context, resource InputResource) (result bool, err err
 
 	result = allowed
 	if client.opt.debug {
-		log.Get(ctx).Debugf("[opa][decision] result: %v", result)
+		log.Get(ctx).Infof("[opa][decision] result: %v", result)
 	}
 
 	return
