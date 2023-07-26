@@ -17,6 +17,7 @@ func GenApi(c *cli.Context) (err error) {
 	base.ErrorExit(base.CheckProjectPwd(c))
 	base.ErrorExit(base.CheckPrerequisite(c))
 	proto := c.String("path")
+	errData := c.Bool("err_data")
 	err = base.CheckCommand("protoc-gen-go", "protoc-gen-gin", "protoc-gen-openapiv2", "protoc-gen-validate", "protoc-gen-gotag")
 	if err != nil {
 		cmd := exec.Command("aidi-gin", "upgrade")
@@ -28,14 +29,14 @@ func GenApi(c *cli.Context) (err error) {
 	}
 
 	if strings.HasSuffix(proto, ".proto") {
-		err = generate(proto)
+		err = generate(proto, errData)
 	} else {
-		err = walk(proto)
+		err = walk(proto, errData)
 	}
 	return err
 }
 
-func walk(dir string) error {
+func walk(dir string, errData bool) error {
 	if dir == "" {
 		dir = "."
 	}
@@ -43,12 +44,12 @@ func walk(dir string) error {
 		if ext := filepath.Ext(path); ext != ".proto" || strings.HasPrefix(path, "third_protos") {
 			return nil
 		}
-		return generate(path)
+		return generate(path, errData)
 	})
 }
 
 // generate is used to execute the generate command for the specified proto file
-func generate(proto string) error {
+func generate(proto string, errData bool) error {
 	input := []string{
 		"--proto_path=.",
 		"--proto_path=./third_protos/",
@@ -60,6 +61,10 @@ func generate(proto string) error {
 		"--openapiv2_out=.",
 		"--openapiv2_opt=logtostderr=true,json_names_for_fields=false",
 	}
+	if errData {
+		inputExt = append(inputExt, "--gin_opt=err_data=true")
+	}
+
 	input = append(input, inputExt...)
 	protoBytes, err := os.ReadFile(proto)
 	if err == nil && len(protoBytes) > 0 {

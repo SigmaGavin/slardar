@@ -67,6 +67,10 @@ var commands = []cli.Command{
 						Name:  "dlog, l",
 						Usage: "Display the debug log",
 					},
+					cli.BoolFlag{
+						Name:  "err_data, e",
+						Usage: "whether to return data when error occurs",
+					},
 				},
 			},
 			{

@@ -70,10 +70,14 @@ func GenSvc(c *cli.Context) error {
 			}
 			for _, e := range s.Elements {
 				r, ok := e.(*proto.RPC)
+				reply := "*pb." + r.ReturnsType
+				if r.StreamsReturns {
+					reply = "[]" + reply
+				}
 				if ok {
 					cs.Methods = append(cs.Methods, &Method{
 						Service: s.Name, Name: r.Name, Request: r.RequestType,
-						Reply: r.ReturnsType,
+						Reply: reply,
 					})
 				}
 			}
@@ -116,6 +120,15 @@ type Method struct {
 	Name    string
 	Request string
 	Reply   string
+}
+
+func (m *Method) ReplyToReturn() string {
+	if strings.HasPrefix(m.Reply, "[]") {
+		return m.Reply
+	} else {
+		return "&" + m.Reply[1:]
+	}
+
 }
 
 func (s *Service) execute() ([]byte, error) {
