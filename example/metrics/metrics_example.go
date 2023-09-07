@@ -74,6 +74,21 @@ func main() {
 	r.Any("/", func(c *gin.Context) {
 		c.String(200, "hello world")
 	})
+
+	groupgot, err := gmetrics.NewMonitor(NameSpace, metrics(NameSpace))
+	if err != nil {
+		log.Fatal(err)
+	}
+	g := r.Group("/g")
+	// 注册自定义metrics路由
+	err = groupgot.UseGroup(g)
+	if err != nil {
+		log.Fatal(err)
+	}
+	g.Any("/", func(ctx *gin.Context) {
+		ctx.String(200, "hello world")
+	})
+
 	hs := &http.Server{
 		Addr:        ":8080",
 		Handler:     r,
@@ -97,10 +112,7 @@ func main() {
 }
 
 func excludeFunc(c *gin.Context) bool {
-	if c.FullPath() == "favicon.ico" {
-		return true
-	}
-	return false
+	return c.FullPath() == "favicon.ico"
 }
 
 // metrics 自定义metrics

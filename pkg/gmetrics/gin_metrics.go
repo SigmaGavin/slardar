@@ -39,6 +39,19 @@ func (m *Monitor) Use(r *gin.Engine) error {
 	return nil
 }
 
+// UseGroup set gin group metrics middleware
+func (m *Monitor) UseGroup(r *gin.RouterGroup) error {
+	if !m.opt.closeDefault {
+		err := m.initGinMetrics()
+		if err != nil {
+			return err
+		}
+	}
+	r.Use(m.monitorInterceptor())
+	r.GET(m.opt.metricPath, gin.WrapH(promhttp.Handler()))
+	return nil
+}
+
 // initGinMetrics used to init gin metrics
 func (m *Monitor) initGinMetrics() (err error) {
 	err = m.AddMetric(&Metric{

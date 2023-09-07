@@ -57,6 +57,13 @@ err = got.Use(r) // 注册自定义metrics路由
 if err != nil {
 	log.Fatal(err)
 }
+
+groupgot, err := gmetrics.NewMonitor("nameSpace", nil) // 初始化metrics
+g := r.Group("/g")
+err = groupgot.UseGroup(g) // 注册自定义metrics路由
+if err != nil {
+	log.Fatal(err)
+}
 ......
 ```
 

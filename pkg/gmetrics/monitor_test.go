@@ -88,6 +88,71 @@ func TestNewMonitor(t *testing.T) {
 	log.Println("http server shutdown")
 }
 
+func TestNewGroupMonitor(t *testing.T) {
+	nameSpace := "group_test"
+	rbf := &redisBloomFilter{"group_test"}
+
+	got, err := NewMonitor(
+		nameSpace,                          // 命名空间
+		metrics(nameSpace),                 // 自定义gin请求、db、cache等metrics
+		WithCloseDefault(false),            // 关闭默认的metrics
+		WithExtraMetricHandle(extraHandle), // 扩展gin请求metrics处理
+		WithExcludeFn(defaultExcludeFn),    // 排除某些请求
+		WithBloomFilter(rbf),               // 自定义统计uv的BloomFilter，默认内存版，多实例可使用Redis版，不统计传入nil
+	)
+	assert.Nil(t, err)
+	assert.NotNil(t, got)
+	log.Println("new monitor")
+
+	r := gin.Default()
+	// 注册自定义metrics路由
+	err = got.UseGroup(&r.RouterGroup)
+	assert.Nil(t, err)
+
+	r.Any("/", func(c *gin.Context) {
+		c.String(200, "hello world")
+	})
+	hs := &http.Server{
+		Addr:        ":10080",
+		Handler:     r,
+		IdleTimeout: 5 * time.Second,
+	}
+	go func() {
+		log.Println("http server listen and serve")
+		_ = hs.ListenAndServe()
+	}()
+
+	time.Sleep(1 * time.Second)
+
+	go func() {
+		_, _ = http.Get("http://localhost:10080/")
+		_ = got.GetMetric(ServerUpTime).Inc([]string{"a"})
+		_ = got.GetMetric(ServerUpTime).Observe([]string{"a"}, 0.1)
+		_ = got.GetMetric(ServerUpTime).Set([]string{"a"}, 5)
+		_ = got.GetMetric(ServerUpTime).Add([]string{"a"}, 2)
+		_ = got.GetMetric(SmtGauge + "1").Inc(nil)
+		_ = got.GetMetric(SmtGauge).Inc(nil)
+		_ = got.GetMetric(SmtGauge).Inc([]string{"a"})
+		_ = got.GetMetric(SmtGauge).Add(nil, 2)
+		_ = got.GetMetric(SmtGauge).Add([]string{"a"}, 2)
+		_ = got.GetMetric(SmtGauge+"1").Add(nil, 2)
+		_ = got.GetMetric(SmtGauge).Set(nil, 10)
+		_ = got.GetMetric(SmtGauge+"1").Set(nil, 10)
+		_ = got.GetMetric(SmtGauge).Set([]string{"a"}, 10)
+		_ = got.GetMetric(SmtSummary).Observe(nil, 10)
+		_ = got.GetMetric(SmtSummary).Observe([]string{"a"}, 10)
+		_ = got.GetMetric(SmtSummary).Inc(nil)
+		_ = got.GetMetric(SmtSummary).Add(nil, 2)
+	}()
+
+	time.Sleep(1 * time.Second)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+	defer cancel()
+	_ = hs.Shutdown(ctx)
+	log.Println("http server shutdown")
+}
+
 func metrics(nameSpace string) (ms []*Metric) {
 	// 一些特定的业务请求
 	smt := &Metric{
