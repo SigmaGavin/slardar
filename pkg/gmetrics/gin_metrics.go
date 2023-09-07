@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"gitlab.hobot.cc/aidi/slardar/codecx"
 	"gitlab.hobot.cc/aidi/slardar/env"
@@ -39,7 +40,7 @@ func (m *Monitor) Use(r *gin.Engine) error {
 	return nil
 }
 
-// UseGroup set gin group metrics middleware
+// UseGroup set gin group metrics middleware, isolated from engine
 func (m *Monitor) UseGroup(r *gin.RouterGroup) error {
 	if !m.opt.closeDefault {
 		err := m.initGinMetrics()
@@ -48,7 +49,16 @@ func (m *Monitor) UseGroup(r *gin.RouterGroup) error {
 		}
 	}
 	r.Use(m.monitorInterceptor())
-	r.GET(m.opt.metricPath, gin.WrapH(promhttp.Handler()))
+
+	registry := prometheus.NewRegistry()
+	for _, metric := range m.metrics {
+		registry.MustRegister(metric.vec)
+	}
+
+	r.GET(m.opt.metricPath, gin.WrapH(
+		promhttp.HandlerFor(registry, promhttp.HandlerOpts{Registry: registry}),
+	))
+
 	return nil
 }
 
