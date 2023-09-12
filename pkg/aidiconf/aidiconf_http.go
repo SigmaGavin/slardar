@@ -1,4 +1,4 @@
-package general
+package aidiconf
 
 import (
 	"context"
@@ -6,35 +6,37 @@ import (
 	"fmt"
 	"strconv"
 
+	"gitlab.hobot.cc/aidi/slardar/codecx"
+
 	"github.com/go-resty/resty/v2"
 	"github.com/pkg/errors"
 )
 
-type HTTPClient interface {
-	GetGeneraldetial(ctx context.Context, id, ppm_number, base64 string) (*GeneralDetailResponse, error)
-	GetGeneralSchema(ctx context.Context, ppm_number, format, field, category string) (*GeneralSchemaResponse, error)
+type AIDIConfClientRepo interface {
+	GetAIDIConfDetail(ctx context.Context, id, ppmNumber string, base64 bool) (*DetailResponse, error)
+	GetAIDIConfSchema(ctx context.Context, ppmNumber, category, field, format string) (*SchemaResponse, error)
 }
 
-type GeneralHTTPClient struct {
+type AIDIConfClient struct {
 	client *resty.Client
-	domain    string
+	domain string
 }
 
-var _ HTTPClient = &GeneralHTTPClient{}
+var _ AIDIConfClientRepo = &AIDIConfClient{}
 
-func NewGeneralHTTPClient(domain string) HTTPClient {
-	return &GeneralHTTPClient{
+func NewAIDIConfClient(domain string) AIDIConfClientRepo {
+	return &AIDIConfClient{
 		client: resty.New(),
-		domain:    domain,
+		domain: domain,
 	}
 }
 
-func (c *GeneralHTTPClient) GetGeneraldetial(ctx context.Context, id, ppm_number, base64 string) (*GeneralDetailResponse, error) {
-	result := GeneralDetailResponse{}
+func (c *AIDIConfClient) GetAIDIConfDetail(ctx context.Context, id, ppmNumber string, base64 bool) (*DetailResponse, error) {
+	result := DetailResponse{}
 	params := map[string]string{
 		"id":                 id,
-		"ppm_number":         ppm_number,
-		"with_schema_base64": base64,
+		"ppm_number":         ppmNumber,
+		"with_schema_base64": fmt.Sprintf("%t", base64),
 	}
 	headers := map[string]string{
 		"Cookie": ctx.Value("Cookie").(string),
@@ -53,14 +55,21 @@ func (c *GeneralHTTPClient) GetGeneraldetial(ctx context.Context, id, ppm_number
 	if result.Code != 0 {
 		return nil, errors.New("resp code error: " + strconv.Itoa(result.Code) + " " + result.Msg)
 	}
+	for i, v := range result.Data.FieldData {
+		deceodeJson, err := codecx.B64Decode(v.SchemaBase64)
+		if err != nil {
+			return nil, errors.WithMessage(err, "decode err: "+v.SchemaBase64)
+		}
+		result.Data.FieldData[i].SchemaJson = deceodeJson
+	}
 	return &result, nil
 }
 
-func (c *GeneralHTTPClient) GetGeneralSchema(ctx context.Context, ppm_number, format, field, category string) (*GeneralSchemaResponse, error) {
-	result := GeneralSchemaResponse{}
+func (c *AIDIConfClient) GetAIDIConfSchema(ctx context.Context, ppmNumber, category, field, format string) (*SchemaResponse, error) {
+	result := SchemaResponse{}
 	params := map[string]string{
 		"format":     format,
-		"ppm_number": ppm_number,
+		"ppm_number": ppmNumber,
 		"field":      field,
 		"category":   category,
 	}
@@ -80,5 +89,10 @@ func (c *GeneralHTTPClient) GetGeneralSchema(ctx context.Context, ppm_number, fo
 	if result.Code != 0 {
 		return nil, errors.New("resp code error: " + strconv.Itoa(result.Code) + " " + result.Msg)
 	}
+	deceodeJson, err := codecx.B64Decode(result.Data.Base64)
+	if err != nil {
+		return nil, errors.WithMessage(err, "decode err: "+result.Data.Base64)
+	}
+	result.Data.SchemaJson = deceodeJson
 	return &result, nil
 }
