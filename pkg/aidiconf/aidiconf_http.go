@@ -13,8 +13,8 @@ import (
 )
 
 type AIDIConfClientRepo interface {
-	GetAIDIConfDetail(ctx context.Context, id, ppmNumber string, base64 bool) (*DetailResponse, error)
-	GetAIDIConfSchema(ctx context.Context, ppmNumber, category, field, format string) (*SchemaResponse, error)
+	GetAIDIConfDetail(ctx context.Context, token, id, ppmNumber string, base64 bool) (*DetailResponse, error)
+	GetAIDIConfSchema(ctx context.Context, token, ppmNumber, category, field, format string) (*SchemaResponse, error)
 }
 
 type AIDIConfClient struct {
@@ -31,18 +31,21 @@ func NewAIDIConfClient(domain string) AIDIConfClientRepo {
 	}
 }
 
-func (c *AIDIConfClient) GetAIDIConfDetail(ctx context.Context, id, ppmNumber string, base64 bool) (*DetailResponse, error) {
+func (c *AIDIConfClient) GetAIDIConfDetail(ctx context.Context, token, id, ppmNumber string, base64 bool) (*DetailResponse, error) {
 	result := DetailResponse{}
 	params := map[string]string{
 		"id":                 id,
 		"ppm_number":         ppmNumber,
 		"with_schema_base64": fmt.Sprintf("%t", base64),
 	}
+	if token == "" {
+		return nil, errors.Errorf("token can not empty")
+	}
 	headers := map[string]string{
-		"Cookie": ctx.Value("Cookie").(string),
+		"Cookie": "user-token=" + token,
 	}
 	c.client.SetRedirectPolicy(resty.NoRedirectPolicy())
-	resp, err := c.client.R().SetQueryParams(params).SetHeaders(headers).SetResult(&result).Get(c.domain + "/api/v1/general/model/detail")
+	resp, err := c.client.R().SetContext(ctx).SetQueryParams(params).SetHeaders(headers).SetResult(&result).Get(c.domain + "/api/v1/general/model/detail")
 	if err != nil {
 		return nil, errors.WithMessage(err, strconv.Itoa(resp.StatusCode())+",send request")
 	}
@@ -65,7 +68,7 @@ func (c *AIDIConfClient) GetAIDIConfDetail(ctx context.Context, id, ppmNumber st
 	return &result, nil
 }
 
-func (c *AIDIConfClient) GetAIDIConfSchema(ctx context.Context, ppmNumber, category, field, format string) (*SchemaResponse, error) {
+func (c *AIDIConfClient) GetAIDIConfSchema(ctx context.Context, token, ppmNumber, category, field, format string) (*SchemaResponse, error) {
 	result := SchemaResponse{}
 	params := map[string]string{
 		"format":     format,
@@ -73,10 +76,13 @@ func (c *AIDIConfClient) GetAIDIConfSchema(ctx context.Context, ppmNumber, categ
 		"field":      field,
 		"category":   category,
 	}
-	headers := map[string]string{
-		"Cookie": ctx.Value("Cookie").(string),
+	if token == "" {
+		return nil, errors.Errorf("token can not empty")
 	}
-	resp, err := c.client.R().SetQueryParams(params).SetHeaders(headers).SetResult(&result).Get(c.domain + "/api/v1/general/model/schemas")
+	headers := map[string]string{
+		"Cookie": "user-token=" + token,
+	}
+	resp, err := c.client.R().SetContext(ctx).SetQueryParams(params).SetHeaders(headers).SetResult(&result).Get(c.domain + "/api/v1/general/model/schemas")
 	if err != nil {
 		return nil, errors.WithMessage(err, strconv.Itoa(resp.StatusCode())+",send request")
 	}

@@ -62,10 +62,10 @@ func NewAIDIConfSDK(domain string) *AIDIConfSDK {
 	}
 }
 
-func (sdk *AIDIConfSDK) GetAIDIConfDetail(ctx context.Context, id, ppmNumber string, base64 bool) (*DetailResponse, error) {
-	return sdk.Client.GetAIDIConfDetail(ctx, id, ppmNumber, base64)
+func (sdk *AIDIConfSDK) GetAIDIConfDetail(ctx context.Context, token, id, ppmNumber string, base64 bool) (*DetailResponse, error) {
+	return sdk.Client.GetAIDIConfDetail(ctx, token, id, ppmNumber, base64)
 }
 
-func (sdk *AIDIConfSDK) GetAIDIConfSchema(ctx context.Context, ppmNumber, category, field, format string) (*SchemaResponse, error) {
-	return sdk.Client.GetAIDIConfSchema(ctx, ppmNumber, category, field, format)
+func (sdk *AIDIConfSDK) GetAIDIConfSchema(ctx context.Context, token, ppmNumber, category, field, format string) (*SchemaResponse, error) {
+	return sdk.Client.GetAIDIConfSchema(ctx, token, ppmNumber, category, field, format)
 }
