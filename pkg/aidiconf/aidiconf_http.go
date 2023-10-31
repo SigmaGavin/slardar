@@ -44,7 +44,6 @@ func (c *AIDIConfClient) GetAIDIConfDetail(ctx context.Context, token, id, ppmNu
 	headers := map[string]string{
 		"Cookie": "user-token=" + token,
 	}
-	c.client.SetRedirectPolicy(resty.NoRedirectPolicy())
 	resp, err := c.client.R().SetContext(ctx).SetQueryParams(params).SetHeaders(headers).SetResult(&result).Get(c.domain + "/api/v1/general/model/detail")
 	if err != nil {
 		return nil, errors.WithMessage(err, strconv.Itoa(resp.StatusCode())+",send request")
