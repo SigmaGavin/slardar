@@ -1,7 +1,5 @@
 package aidiconf
 
-import "context"
-
 type Field struct {
 	CategoryName     string `json:"category_name"`
 	CategoryKey      string `json:"category_key"`
@@ -49,23 +47,4 @@ type AIDIConfSchema struct {
 	Note          string `json:"note"`
 	PpmNumber     string `json:"ppm_number"`
 	PppName       string `json:"ppm_name"`
-}
-
-type AIDIConfSDK struct {
-	Client AIDIConfClientRepo
-}
-
-func NewAIDIConfSDK(domain string) *AIDIConfSDK {
-	Client := NewAIDIConfClient(domain)
-	return &AIDIConfSDK{
-		Client: Client,
-	}
-}
-
-func (sdk *AIDIConfSDK) GetAIDIConfDetail(ctx context.Context, token, id, ppmNumber string, base64 bool) (*DetailResponse, error) {
-	return sdk.Client.GetAIDIConfDetail(ctx, token, id, ppmNumber, base64)
-}
-
-func (sdk *AIDIConfSDK) GetAIDIConfSchema(ctx context.Context, token, ppmNumber, category, field, format string) (*SchemaResponse, error) {
-	return sdk.Client.GetAIDIConfSchema(ctx, token, ppmNumber, category, field, format)
 }

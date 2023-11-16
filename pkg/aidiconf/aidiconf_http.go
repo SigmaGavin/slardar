@@ -17,21 +17,21 @@ type AIDIConfClientRepo interface {
 	GetAIDIConfSchema(ctx context.Context, token, ppmNumber, category, field, format string) (*SchemaResponse, error)
 }
 
-type AIDIConfClient struct {
+type aidiConfClient struct {
 	client *resty.Client
 	domain string
 }
 
-var _ AIDIConfClientRepo = &AIDIConfClient{}
+var _ AIDIConfClientRepo = &aidiConfClient{}
 
 func NewAIDIConfClient(domain string) AIDIConfClientRepo {
-	return &AIDIConfClient{
+	return &aidiConfClient{
 		client: resty.New(),
 		domain: domain,
 	}
 }
 
-func (c *AIDIConfClient) GetAIDIConfDetail(ctx context.Context, token, id, ppmNumber string, base64 bool) (*DetailResponse, error) {
+func (a *aidiConfClient) GetAIDIConfDetail(ctx context.Context, token, id, ppmNumber string, base64 bool) (*DetailResponse, error) {
 	result := DetailResponse{}
 	params := map[string]string{
 		"id":                 id,
@@ -44,7 +44,7 @@ func (c *AIDIConfClient) GetAIDIConfDetail(ctx context.Context, token, id, ppmNu
 	headers := map[string]string{
 		"Cookie": "user-token=" + token,
 	}
-	resp, err := c.client.R().SetContext(ctx).SetQueryParams(params).SetHeaders(headers).SetResult(&result).Get(c.domain + "/api/v1/general/model/detail")
+	resp, err := a.client.R().SetContext(ctx).SetQueryParams(params).SetHeaders(headers).SetResult(&result).Get(a.domain + "/api/v1/general/model/detail")
 	if err != nil {
 		return nil, errors.WithMessage(err, strconv.Itoa(resp.StatusCode())+",send request")
 	}
@@ -67,7 +67,7 @@ func (c *AIDIConfClient) GetAIDIConfDetail(ctx context.Context, token, id, ppmNu
 	return &result, nil
 }
 
-func (c *AIDIConfClient) GetAIDIConfSchema(ctx context.Context, token, ppmNumber, category, field, format string) (*SchemaResponse, error) {
+func (a *aidiConfClient) GetAIDIConfSchema(ctx context.Context, token, ppmNumber, category, field, format string) (*SchemaResponse, error) {
 	result := SchemaResponse{}
 	params := map[string]string{
 		"format":     format,
@@ -81,7 +81,7 @@ func (c *AIDIConfClient) GetAIDIConfSchema(ctx context.Context, token, ppmNumber
 	headers := map[string]string{
 		"Cookie": "user-token=" + token,
 	}
-	resp, err := c.client.R().SetContext(ctx).SetQueryParams(params).SetHeaders(headers).SetResult(&result).Get(c.domain + "/api/v1/general/model/schemas")
+	resp, err := a.client.R().SetContext(ctx).SetQueryParams(params).SetHeaders(headers).SetResult(&result).Get(a.domain + "/api/v1/general/model/schemas")
 	if err != nil {
 		return nil, errors.WithMessage(err, strconv.Itoa(resp.StatusCode())+",send request")
 	}
