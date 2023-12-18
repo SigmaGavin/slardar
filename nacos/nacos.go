@@ -118,6 +118,11 @@ func unmarshalStruct(fileName string, conf interface{}) error {
 	if confType.NumField() == 0 {
 		return nil
 	}
+
+	// clear value in conf
+	valueEle := reflect.ValueOf(conf).Elem()
+	valueEle.Set(reflect.Zero(valueEle.Type()))
+
 	content, err := ioutil.ReadFile(fileName)
 	if err != nil {
 		return err

@@ -1,8 +1,10 @@
 package nacos
 
 import (
+	"fmt"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"gitlab.hobot.cc/aidi/slardar/env"
@@ -21,6 +23,10 @@ type YAMLConf struct {
 	Addr    map[string]string      `yaml:"addr"`
 	SecDary bool                   `yaml:"sec.dary"`
 	AddrEx  map[string]interface{} `yaml:"addr_ex"`
+}
+
+type MapConf struct {
+	CreateInstanceWhiteList map[string]int32 `yaml:"create_instance_white_list"`
 }
 
 func TestInitMapStructure(t *testing.T) {
@@ -91,4 +97,29 @@ func TestInitYaml(t *testing.T) {
 	b := GetBool("sec.dary")
 	assert.True(t, b)
 	assert.Equal(t, b, conf.SecDary)
+}
+
+func TestDeleteConf(t *testing.T) {
+	// 模拟设置环境变量
+	os.Setenv("APP_NAME", "test_app")
+	if os.Getenv("AITC_MODE") == "" {
+		os.Setenv("AITC_MODE", "dev")
+	}
+	// TODO 设置环境变量
+	env.Init()
+	log.Init()
+
+	// 非yaml格式可以conf对象为空，通过Get()方式获取配置
+	conf := new(MapConf)
+	Init("test", "DEFAULT_GROUP", "test3", "config3", conf)
+	fmt.Println(conf.CreateInstanceWhiteList)
+
+	go func() {
+		for {
+			fmt.Println(conf.CreateInstanceWhiteList)
+			time.Sleep(time.Second)
+		}
+	}()
+
+	time.Sleep(30 * time.Second)
 }
