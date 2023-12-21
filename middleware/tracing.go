@@ -114,6 +114,11 @@ func SetTraceID(req *http.Request, resp http.ResponseWriter) *http.Request {
 	if traceID != "" {
 		resp.Header().Set("X-Trace-ID", traceID)
 	}
+
+	// 接受apisix传递的request id
+	requestID := req.Header.Get("X-Request-Id")
+	ctx = ctxkit.SetRequestID(ctx, requestID)
+
 	return req.WithContext(ctx)
 }
 

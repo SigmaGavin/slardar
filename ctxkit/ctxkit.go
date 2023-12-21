@@ -30,7 +30,21 @@ const (
 	AccessTenantIDKey
 	// AccessTenantNameKey 租户name
 	AccessTenantNameKey
+	// RequestIDKey 网关apisix开启request-id之后会传递X-Request-Id给下游的服务
+	// X-Request-Id :  [5d491005-0f3b-42df-97ec-2f74643ee6b9]
+	RequestIDKey
 )
+
+// GetRequestID 查询request id
+func GetRequestID(ctx context.Context) string {
+	requestID, _ := ctx.Value(RequestIDKey).(string)
+	return requestID
+}
+
+// SetRequestID 往ctx中注入request id
+func SetRequestID(ctx context.Context, requestID string) context.Context {
+	return context.WithValue(ctx, RequestIDKey, requestID)
+}
 
 func GetTraceID(ctx context.Context) string {
 	traceID, _ := ctx.Value(TraceIDKey).(string)

@@ -64,6 +64,9 @@ func Get(ctx context.Context) Entry {
 	if traceID := ctxkit.GetTraceID(ctx); traceID != "" {
 		fields["trace_id"] = traceID
 	}
+	if requestID := ctxkit.GetRequestID(ctx); requestID != "" {
+		fields["request_id"] = requestID
+	}
 	entry := logger.WithFields(fields)
 	return entry
 }
@@ -75,6 +78,7 @@ func GetAudit(ctx context.Context) Entry {
 		"env":        env.ServiceMode,
 		"service_id": env.ServiceName,
 		"trace_id":   ctxkit.GetTraceID(ctx),
+		"request_id": ctxkit.GetRequestID(ctx),
 		"client_ip":  ctxkit.GetAccessIP(ctx),
 		"thread_id":  goid.Get(),
 		"uid":        ctxkit.GetAccessUID(ctx),
@@ -91,6 +95,7 @@ func GetAll(ctx context.Context) Entry {
 		"env":        env.ServiceMode,
 		"service_id": env.ServiceName,
 		"trace_id":   ctxkit.GetTraceID(ctx),
+		"request_id": ctxkit.GetRequestID(ctx),
 		"client_ip":  ctxkit.GetAccessIP(ctx),
 		"thread_id":  goid.Get(),
 		"uid":        ctxkit.GetAccessUID(ctx),
