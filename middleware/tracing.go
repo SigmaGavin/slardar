@@ -12,12 +12,14 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 
 	bctx "github.com/astaxie/beego/context"
 	"github.com/gin-gonic/gin"
 	"github.com/opentracing/opentracing-go"
 	"github.com/opentracing/opentracing-go/ext"
 	"github.com/uber/jaeger-client-go"
+	"github.com/uber/jaeger-client-go/transport"
 	"github.com/uber/jaeger-client-go/zipkin"
 	"gitlab.hobot.cc/aidi/slardar/ctxkit"
 	"gitlab.hobot.cc/aidi/slardar/env"
@@ -34,10 +36,16 @@ func init() {
 	if agent == "" || serviceName == "" {
 		reporter = jaeger.NewNullReporter()
 	} else {
-		// Jaeger tracer can be initialized with transport that will
-		// report middleware Spans to a Zipkin backend
-		transport, _ := jaeger.NewUDPTransport(agent, 0)
-		reporter = jaeger.NewRemoteReporter(transport)
+		// 可以使用HTTP/UDP协议上报
+		if strings.HasPrefix(agent, "http") {
+			ts := transport.NewHTTPTransport(agent)
+			reporter = jaeger.NewRemoteReporter(ts)
+		} else {
+			// Jaeger tracer can be initialized with transport that will
+			// report middleware Spans to a Zipkin backend
+			ts, _ := jaeger.NewUDPTransport(agent, 0)
+			reporter = jaeger.NewRemoteReporter(ts)
+		}
 	}
 
 	samp := 0.0
