@@ -24,6 +24,10 @@ var (
 
 	incrKey         = "TestClient_Incr_Func"
 	incrValue int64 = 1
+
+	msetValue = map[string]string{
+		setKey: setValue,
+	}
 )
 
 func getClient(name string) (client *Client) {
@@ -44,6 +48,9 @@ func getClient(name string) (client *Client) {
 
 	conn.Command("INCRBY", incrKey, incrValue).Expect(int64(1))
 	conn.Command("DECRBY", incrKey, incrValue).Expect(int64(0))
+
+	conn.Command("MSET", setKey, setValue).Expect("ok")
+	conn.Command("MGET", setKey).ExpectMap(msetValue)
 
 	pool := &redis.Pool{
 		// Return the same connection mock for each Get() call.
@@ -76,11 +83,11 @@ func TestClient_Set(t *testing.T) {
 }
 
 func TestClient_MSet(t *testing.T) {
-	cli := getClient("TestClient_Set")
+	cli := getClient("TestClient_MSet")
 
 	ctx := context.TODO()
 
-	err := cli.MSet(ctx, map[string]string{setKey: setValue})
+	err := cli.MSet(ctx, msetValue)
 	assert.Nil(t, err)
 
 	v, err := cli.MGet(ctx, []string{setKey})
