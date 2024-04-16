@@ -252,6 +252,61 @@ func (c *Client) SetNx(ctx context.Context, key string, value string, expire int
 	return
 }
 
+// Mset 批量设置缓存
+func (c *Client) MSet(ctx context.Context, data map[string]string) (err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "MSet")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+
+	log.Get(ctx).Infof("[Redis:%s] MSet %v", c.name, data)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "MSet").Observe(duration.Seconds())
+	}()
+
+	args := make([]interface{}, 0, len(data)*2)
+	for k, v := range data {
+		args = append(args, k, v)
+	}
+
+	_, err = conn.Do("MSET", args...)
+	return
+}
+
+// Mget 批量获取缓存
+func (c *Client) MGet(ctx context.Context, keys []string) (data map[string]string, err error) {
+	span, ctx := opentracing.StartSpanFromContext(ctx, "MGet")
+	defer span.Finish()
+	span.SetTag(string(ext.Component), "redis")
+	span.SetTag(string(ext.DBInstance), c.name)
+
+	log.Get(ctx).Infof("[Redis:%s] MGet %v", c.name, keys)
+
+	start := time.Now()
+	conn := c.pool.Get()
+	defer func() {
+		conn.Close()
+
+		duration := time.Since(start)
+		redisDurations.WithLabelValues(c.name, "MGet").Observe(duration.Seconds())
+	}()
+
+	args := make([]interface{}, 0, len(keys))
+	for _, k := range keys {
+		args = append(args, k)
+	}
+
+	data, err = redis.StringMap(conn.Do("MGET", args...))
+	return
+
+}
+
 // Del 删除指定key
 func (c *Client) Del(ctx context.Context, key string) (err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "Del")
