@@ -291,7 +291,7 @@ func (c *Client) MGet(ctx context.Context, keys []string) (data map[string]strin
 	span.SetTag(string(ext.Component), "redis")
 	span.SetTag(string(ext.DBInstance), c.name)
 
-	log.Get(ctx).Infof("[Redis:%s] MGet %v", c.name, keys)
+	log.Get(ctx).Infof("[Redis:%s] MGet %s", c.name, strings.Join(keys, " "))
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -313,14 +313,14 @@ func (c *Client) MGet(ctx context.Context, keys []string) (data map[string]strin
 }
 
 // Del 删除指定key
-func (c *Client) Del(ctx context.Context, key string) (err error) {
+func (c *Client) Del(ctx context.Context, keys ...string) (err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "Del")
 	defer span.Finish()
 	span.SetTag(string(ext.Component), "redis")
 	span.SetTag(string(ext.DBInstance), c.name)
-	span.SetTag("redis.key", key)
+	span.SetTag("redis.key", strings.Join(keys, " "))
 
-	log.Get(ctx).Infof("[Redis:%s] Del %s", c.name, key)
+	log.Get(ctx).Infof("[Redis:%s] Del %s", c.name, strings.Join(keys, " "))
 
 	start := time.Now()
 	conn := c.pool.Get()
@@ -331,7 +331,12 @@ func (c *Client) Del(ctx context.Context, key string) (err error) {
 		redisDurations.WithLabelValues(c.name, "Del").Observe(duration.Seconds())
 	}()
 
-	_, err = conn.Do("DEL", key)
+	args := make([]interface{}, 0, len(keys))
+	for _, v := range keys {
+		args = append(args, v)
+	}
+
+	_, err = conn.Do("DEL", args...)
 	return
 }
 
