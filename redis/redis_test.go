@@ -75,6 +75,19 @@ func TestClient_Set(t *testing.T) {
 	assert.Nil(t, err)
 }
 
+func TestClient_MSet(t *testing.T) {
+	cli := getClient("TestClient_Set")
+
+	ctx := context.TODO()
+
+	err := cli.MSet(ctx, map[string]string{setKey: setValue})
+	assert.Nil(t, err)
+
+	v, err := cli.MGet(ctx, []string{setKey})
+	assert.Nil(t, err)
+	assert.Equal(t, v[setKey], setValue)
+}
+
 func TestClient_HGetAll(t *testing.T) {
 	cli := getClient("TestClient_HGetAll")
 
