@@ -280,7 +280,7 @@ func (c *Client) MSet(ctx context.Context, data map[string]string) (err error) {
 }
 
 // Mget 批量获取缓存
-func (c *Client) MGet(ctx context.Context, keys []string) (data map[string]string, err error) {
+func (c *Client) MGet(ctx context.Context, keys []string) (data []string, err error) {
 	span, ctx := opentracing.StartSpanFromContext(ctx, "MGet")
 	defer span.Finish()
 	span.SetTag(string(ext.Component), "redis")
@@ -302,7 +302,7 @@ func (c *Client) MGet(ctx context.Context, keys []string) (data map[string]strin
 		args = append(args, k)
 	}
 
-	data, err = redis.StringMap(conn.Do("MGET", args...))
+	data, err = redis.Strings(conn.Do("MGET", args...))
 	return
 
 }
