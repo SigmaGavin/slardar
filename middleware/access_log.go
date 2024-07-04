@@ -19,6 +19,7 @@ func GinAccessLog() gin.HandlerFunc {
 		startTime := time.Now()
 		accessLog["start_time"] = startTime.Format("2006/01/02-15:04:05")
 		accessLog["path"] = c.Request.URL.Path
+		accessLog["query"] = c.Request.URL.RawQuery
 
 		// skip print body in file upload
 		if !isMultipartContent(c.Request) {
