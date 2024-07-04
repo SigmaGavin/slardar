@@ -2,6 +2,7 @@ package redis
 
 import (
 	"os"
+	"sync"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"gitlab.hobot.cc/aidi/slardar/env"
@@ -39,6 +40,8 @@ type StatsCollector struct {
 	activeDesc  *prometheus.Desc
 }
 
+var once = &sync.Once{}
+
 // registerStats 注册连接池metrics到prometheus
 func registerStats(dbName string, client *Client) {
 	labels := prometheus.Labels{"db_name": dbName}
@@ -70,7 +73,8 @@ func registerStats(dbName string, client *Client) {
 		),
 	}
 
-	prometheus.MustRegister(s)
+	// 重复注册会导致panic
+	once.Do(func() { prometheus.MustRegister(s) })
 	return
 }
 

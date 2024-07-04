@@ -113,7 +113,10 @@ func getOpt(name string) option {
 // Get 获取指定
 func Get(name string) (conn *Client) {
 	lock.RLock()
-	conn = clients[name]
+	if conn, ok := clients[name]; ok {
+		lock.RUnlock()
+		return conn
+	}
 	lock.RUnlock()
 
 	if conn != nil {
@@ -121,7 +124,9 @@ func Get(name string) (conn *Client) {
 	}
 
 	opt := getOpt(name)
-	v, _, _ := sf.Do("", func() (interface{}, error) {
+	// singleflight 提供了一个重复的函数调用抑制机制，并不能保证全局只调用一次
+	v, _, _ := sf.Do("redis_pool"+name, func() (interface{}, error) {
+		log.Get(context.TODO()).Debugf("[redis][pool] create: %s with sf", name)
 		pool, err := newPool(opt)
 		if err != nil {
 			return nil, err
@@ -131,11 +136,11 @@ func Get(name string) (conn *Client) {
 			pool: pool,
 			name: name,
 		}
-		registerStats(name, c)
 
 		lock.Lock()
 		defer lock.Unlock()
 		clients[name] = c
+		registerStats(name, c)
 
 		return c, nil
 	})
