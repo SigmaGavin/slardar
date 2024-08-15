@@ -188,7 +188,6 @@ func loadDefaultTestData(db *DB, t *testing.T) {
 		tx.Rebind("INSERT INTO employees(name, id, boss_id) VALUES (?, ?, ?)"), "Joe", "1", "4444")
 	tx.MustExec(
 		tx.Rebind("INSERT INTO employees(name, id, boss_id) VALUES (?, ?, ?)"), "Martin", "2", "4444")
-
 	tx.Commit()
 }
 
