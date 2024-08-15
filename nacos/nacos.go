@@ -150,10 +150,11 @@ func FetchConfig(namespace, group, dataID string) (cli config_client.IConfigClie
 		LogLevel:            "info",
 		LogDir:              "/tmp/nacos/log",
 		CacheDir:            "/tmp/nacos/cache",
-		RotateTime:          "12h",
-		MaxAge:              3,
 		Username:            "nacos_readonly",
 		Password:            "nacos_password",
+		LogRollingConfig: &constant.ClientLogRollingConfig{
+			MaxAge: 3,
+		},
 	}
 	var serverConf constant.ServerConfig
 	if env.UseUserNacosConf() {

@@ -34,10 +34,11 @@ func Init() {
 			LogLevel:            "info",
 			LogDir:              "/tmp/nacos/log",
 			CacheDir:            "/tmp/nacos/cache",
-			RotateTime:          "12h",
-			MaxAge:              3,
-			Username:            "nacos_infra_readonly",
-			Password:            "YGF0muaG4mQOrUfd",
+			LogRollingConfig: &constant.ClientLogRollingConfig{
+				MaxAge: 3,
+			},
+			Username: "nacos_infra_readonly",
+			Password: "YGF0muaG4mQOrUfd",
 		}
 		var serverConf constant.ServerConfig
 		if env.UseUserNacosConf() {

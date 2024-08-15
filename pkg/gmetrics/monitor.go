@@ -116,45 +116,45 @@ func (m *Monitor) AddRawMetric(name string, ty MetricType, metric prometheus.Col
 	return nil
 }
 
-func counterHandler(metric *Metric) error {
-	metric.vec = prometheus.NewCounterVec(
+func counterHandler(m *Metric) error {
+	m.vec = prometheus.NewCounterVec(
 		prometheus.CounterOpts{
-			Namespace:   metric.NameSpace,
-			Name:        metric.Name,
-			Help:        metric.Description,
-			ConstLabels: metric.ConstLabels,
+			Name:        m.Name,
+			Help:        m.Description,
+			ConstLabels: m.ConstLabels,
+			Namespace:   m.NameSpace,
 		},
-		metric.Labels,
+		m.Labels,
 	)
 	return nil
 }
 
-func gaugeHandler(metric *Metric) error {
-	metric.vec = prometheus.NewGaugeVec(
+func gaugeHandler(m *Metric) error {
+	m.vec = prometheus.NewGaugeVec(
 		prometheus.GaugeOpts{
-			Namespace:   metric.NameSpace,
-			Name:        metric.Name,
-			Help:        metric.Description,
-			ConstLabels: metric.ConstLabels,
+			ConstLabels: m.ConstLabels,
+			Name:        m.Name,
+			Namespace:   m.NameSpace,
+			Help:        m.Description,
 		},
-		metric.Labels,
+		m.Labels,
 	)
 	return nil
 }
 
-func histogramHandler(metric *Metric) error {
-	if len(metric.Buckets) == 0 {
-		return errors.New("metric '" + metric.Name + "' is histogram type, cannot lose bucket param")
+func histogramHandler(m *Metric) error {
+	if len(m.Buckets) == 0 {
+		return errors.New("metric '" + m.Name + "' 是histogram类型, 必须有bucket参数")
 	}
-	metric.vec = prometheus.NewHistogramVec(
+	m.vec = prometheus.NewHistogramVec(
 		prometheus.HistogramOpts{
-			Namespace:   metric.NameSpace,
-			Name:        metric.Name,
-			Help:        metric.Description,
-			Buckets:     metric.Buckets,
-			ConstLabels: metric.ConstLabels,
+			Buckets:     m.Buckets,
+			Help:        m.Description,
+			ConstLabels: m.ConstLabels,
+			Name:        m.Name,
+			Namespace:   m.NameSpace,
 		},
-		metric.Labels,
+		m.Labels,
 	)
 	return nil
 }

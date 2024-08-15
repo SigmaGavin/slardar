@@ -84,60 +84,54 @@ func stack(skip int) []byte {
 	buf := new(bytes.Buffer) // the returned data
 	// As we loop, we open files and read them. These variables record the currently
 	// loaded file.
-	var lines [][]byte
-	var lastFile string
+	var ls [][]byte        // lines
+	var lf string          // lastFile
 	for i := skip; ; i++ { // Skip the expected number of frames
-		pc, file, line, ok := runtime.Caller(i)
+		pc, f, l, ok := runtime.Caller(i)
 		if !ok {
 			break
 		}
-		// Print this much at least.  If we can't find the source, it won't show.
-		fmt.Fprintf(buf, "%s:%d (0x%x)\n", file, line, pc)
-		if file != lastFile {
-			data, err := ioutil.ReadFile(file)
-			if err != nil {
+		// 至少打印这些.  如果我们找不到source, 就不展示
+		fmt.Fprintf(buf, "%s:%d (0x%x)\n", f, l, pc)
+		if f != lf {
+			d, e := ioutil.ReadFile(f)
+			if e != nil {
 				continue
 			}
-			lines = bytes.Split(data, []byte{'\n'})
-			lastFile = file
+			ls = bytes.Split(d, []byte{'\n'})
+			lf = f
 		}
-		fmt.Fprintf(buf, "\t%s: %s\n", function(pc), source(lines, line))
+		fmt.Fprintf(buf, "\t%s: %s\n", function(pc), source(ls, l))
 	}
 	return buf.Bytes()
 }
 
-// source returns a space-trimmed slice of the n'th line.
+// source 返回省略空格的第n行数据
 func source(lines [][]byte, n int) []byte {
-	n-- // in stack trace, lines are 1-indexed but our array is 0-indexed
-	if n < 0 || n >= len(lines) {
+	n-- // 省略
+	if n >= len(lines) || n < 0 {
 		return dunno
 	}
 	return bytes.TrimSpace(lines[n])
 }
 
-// function returns, if possible, the name of the function containing the PC.
+// function 尽可能返回包含PC方法的名称.
 func function(pc uintptr) []byte {
-	fn := runtime.FuncForPC(pc)
-	if fn == nil {
+	function := runtime.FuncForPC(pc)
+	if function == nil {
 		return dunno
 	}
-	name := []byte(fn.Name())
-	// The name includes the path name to the package, which is unnecessary
-	// since the file name is already included.  Plus, it has center dots.
-	// That is, we see
-	//	runtime/debug.*T·ptrmethod
-	// and want
-	//	*T.ptrmethod
-	// Also the package path might contains dot (e.g. code.google.com/...),
-	// so first eliminate the path prefix
-	if lastslash := bytes.LastIndex(name, slash); lastslash >= 0 {
-		name = name[lastslash+1:]
+	functionN := []byte(function.Name())
+	// lastslash -> lastslash
+	if ls := bytes.LastIndex(functionN, slash); ls >= 0 {
+		functionN = functionN[ls+1:]
 	}
-	if period := bytes.Index(name, dot); period >= 0 {
-		name = name[period+1:]
+	// period -> p
+	if p := bytes.Index(functionN, dot); p >= 0 {
+		functionN = functionN[p+1:]
 	}
-	name = bytes.Replace(name, centerDot, dot, -1)
-	return name
+	functionN = bytes.Replace(functionN, centerDot, dot, -1)
+	return functionN
 }
 
 func timeFormat(t time.Time) string {

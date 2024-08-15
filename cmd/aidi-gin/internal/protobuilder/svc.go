@@ -38,67 +38,67 @@ func GenSvc(c *cli.Context) error {
 
 	base.ErrorExit(base.MkdirIfNotExist(targetDir))
 
-	reader, err := os.Open(input)
-	if err != nil {
-		return err
+	file, thiserr := os.Open(input)
+	if thiserr != nil {
+		return thiserr
 	}
-	defer reader.Close()
+	defer file.Close()
 
-	parser := proto.NewParser(reader)
-	definition, err := parser.Parse()
-	if err != nil {
-		return err
+	fileP := proto.NewParser(file)
+	parsedProto, thiserr := fileP.Parse()
+	if thiserr != nil {
+		return thiserr
 	}
 
 	var (
-		pkg string
-		res []*Service
+		protoPackage string
+		services     []*Service
 	)
-	proto.Walk(definition,
-		proto.WithOption(func(o *proto.Option) {
-			if o.Name == "go_package" {
-				pkg = strings.Split(o.Constant.Source, ";")[0]
-				log.Info(pkg)
+	proto.Walk(parsedProto,
+		proto.WithOption(func(option *proto.Option) {
+			if option.Name == "go_package" {
+				protoPackage = strings.Split(option.Constant.Source, ";")[0]
+				log.Info(protoPackage)
 			}
 		}),
 
-		proto.WithService(func(s *proto.Service) {
-			cs := &Service{
-				Package:           pkg,
-				Service:           s.Name,
+		proto.WithService(func(service *proto.Service) {
+			protoService := &Service{
+				Service:           service.Name,
 				TargetPackageName: inputModel,
+				Package:           protoPackage,
 			}
-			for _, e := range s.Elements {
-				r, ok := e.(*proto.RPC)
-				reply := "*pb." + r.ReturnsType
-				if r.StreamsReturns {
-					reply = "[]" + reply
+			for _, e := range service.Elements {
+				rpc, typeOk := e.(*proto.RPC)
+				response := "*pb." + rpc.ReturnsType
+				if rpc.StreamsReturns {
+					response = "[]" + response
 				}
-				if ok {
-					cs.Methods = append(cs.Methods, &Method{
-						Service: s.Name, Name: r.Name, Request: r.RequestType,
-						Reply: reply,
+				if typeOk {
+					protoService.Methods = append(protoService.Methods, &Method{
+						Service: service.Name, Name: rpc.Name, Request: rpc.RequestType,
+						Reply: response,
 					})
 				}
 			}
-			res = append(res, cs)
+			services = append(services, protoService)
 		}),
 	)
 
-	for _, s := range res {
-		to := path.Join(targetDir, strings.ToLower(s.Service)+".go")
-		if _, err := os.Stat(to); !os.IsNotExist(err) {
-			log.Error(fmt.Errorf("%s already exists: %s\n", s.Service, to))
+	for _, singleService := range services {
+		generatedGoFile := path.Join(targetDir, strings.ToLower(singleService.Service)+".go")
+		if _, err := os.Stat(generatedGoFile); !os.IsNotExist(err) {
+			log.Error(fmt.Errorf("%s already exists: %s\n", singleService.Service, generatedGoFile))
 			continue
 		}
-		b, err := s.execute()
+		b, err := singleService.execute()
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(to, b, 0o644); err != nil {
+		if err := os.WriteFile(generatedGoFile, b, 0o644); err != nil {
 			return err
 		}
-		log.Infof("Gen svc: %s", to)
+		log.Infof("Gen svc: %s", generatedGoFile)
 	}
 	return nil
 }

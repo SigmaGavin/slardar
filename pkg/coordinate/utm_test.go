@@ -125,57 +125,61 @@ func TestGPS2UTMBadInput(t *testing.T) {
 }
 
 var badInputUTM2GPS = []CoordinateUTM{
-	// out of range ZoneLetter
-	{377486, 6296562, 30, "Y"},
+	// ZoneLetter out of range
 	{377486, 6296562, 30, "B"},
-	{377486, 6296562, 30, "I"},
-	{377486, 6296562, 30, "i"},
-	{377486, 6296562, 30, "O"},
 	{377486, 6296562, 30, "o"},
-	// out of range ZoneNumber
-	{377486, 6296562, 0, "V"},
+	{377486, 6296562, 30, "O"},
+	{377486, 6296562, 30, "i"},
+	{377486, 6296562, 30, "I"},
+	{377486, 6296562, 30, "Y"},
+	// ZoneNumber out of range
 	{377486, 6296562, 61, "V"},
-	// out of range Easting
-	{1000000, 6296562, 30, "V"},
+	{377486, 6296562, 0, "V"},
+	// Easting out of range
 	{99999, 6296562, 30, "V"},
-	// out of range Northing
-	{377486, 10000001, 30, "V"},
+	{1000000, 6296562, 30, "V"},
+	// Northing out of range
 	{377486, -1, 30, "V"},
+	{377486, 10000001, 30, "V"},
 }
 
 func TestUTM2GPSBadInput(t *testing.T) {
-	var err error
+	var e error
 	for i, data := range badInputUTM2GPS {
-		_, err = UTM2GPS(data)
-		if err == nil {
+		_, e = UTM2GPS(data)
+		if e == nil {
 			t.Errorf("Expected error. badInputUTM2GPS TestUTM2GPSBadInput case %d", i)
 		}
-		if _, ok := err.(UTM.InputError); !ok {
+		if _, ok := e.(UTM.InputError); !ok {
 			t.Error("Type of error must be InputError.")
 		}
 	}
-	coordinate := CoordinateUTM{
-		Easting:    377486,
-		Northing:   6296562,
+
+	// expect error
+	coord := CoordinateUTM{
 		ZoneNumber: 30,
+		Northing:   6296562,
+		Easting:    377486,
 	}
-	_, err = UTM2GPS(coordinate)
-	if err == nil {
-		t.Error("Expected error. too few arguments")
+	_, e = UTM2GPS(coord)
+	if e == nil {
+		t.Error("here expected error. too few arguments")
 	}
-	if _, ok := err.(UTM.InputError); !ok {
-		t.Error("Type of error must be InputError.")
+	if _, ok := e.(UTM.InputError); !ok {
+		t.Error("here Type of error must be InputError.")
 	}
-	letters := []string{
-		"X", "W", "V", "U", "T", "S", "R", "Q", "P", "N", "M", "L", "K", "J", "H", "G", "F", "E", "D", "C",
-		"x", "w", "v", "u", "t", "s", "r", "q", "p", "n", "m", "l", "k", "j", "h", "g", "f", "e", "d", "c",
+	lettersForTest := []string{
+		"x", "w", "v", "u", "t", "s", "r", "q", "p", "n", "m",
+		"l", "k", "j", "h", "g", "f", "e", "d", "c",
+		"X", "W", "V", "U", "T", "S", "R", "Q", "P", "N", "M",
+		"L", "K", "J", "H", "G", "F", "E", "D", "C",
 	}
 
-	for _, letter := range letters {
-		coordinate.ZoneLetter = letter
-		_, err = UTM2GPS(coordinate)
-		if err != nil {
-			t.Errorf("letter isn't covered. %s", letter)
+	for _, l := range lettersForTest {
+		coord.ZoneLetter = l
+		_, e = UTM2GPS(coord)
+		if e != nil {
+			t.Errorf("letter isn't covered. %s", l)
 		}
 	}
 }

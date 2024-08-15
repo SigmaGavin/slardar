@@ -4,7 +4,7 @@ import (
 	"github.com/bits-and-blooms/bitset"
 )
 
-var _ BloomFilter = (*bloomFilter)(nil)
+var _ BloomFilter = (*blf)(nil)
 
 // BloomFilter is interface for bloom filter
 type BloomFilter interface {
@@ -17,50 +17,51 @@ var (
 	seeds                 = []uint{7, 11, 13, 31, 37, 61}
 )
 
-// bloomFilter is a struct of bloomFilter.
-type bloomFilter struct {
-	Set   *bitset.BitSet
-	Funcs [6]simpleHash
+// blf bloom filter.
+type blf struct {
+	S  *bitset.BitSet
+	Fs [6]sh
 }
 
 // NewBloomFilter creates a single bloomFilter.
 func NewBloomFilter() BloomFilter {
-	bf := new(bloomFilter)
-	for i := 0; i < len(bf.Funcs); i++ {
-		bf.Funcs[i] = simpleHash{defaultBloomSize, seeds[i]}
+	bf := new(blf)
+	for i := 0; i < len(bf.Fs); i++ {
+		bf.Fs[i] = sh{defaultBloomSize, seeds[i]}
 	}
-	bf.Set = bitset.New(defaultBloomSize)
+	bf.S = bitset.New(defaultBloomSize)
 	return bf
 }
 
-// Add adds a string to the bloomFilter.
-func (bf *bloomFilter) Add(value string) {
-	for _, f := range bf.Funcs {
-		bf.Set.Set(f.hash(value))
-	}
-}
-
-// Contains checks if the string is in the bloomFilter.
-func (bf *bloomFilter) Contains(value string) bool {
+// Contains 检查是否包含指定字符串.
+func (bf *blf) Contains(value string) bool {
 	if value == "" {
 		return false
 	}
-	ret := true
-	for _, f := range bf.Funcs {
-		ret = ret && bf.Set.Test(f.hash(value))
+	result := true
+	for _, f := range bf.Fs {
+		result = result && bf.S.Test(f.hash(value))
 	}
-	return ret
+	return result
 }
 
-type simpleHash struct {
-	Cap  uint
-	Seed uint
+// Add 添加字符串值.
+func (bf *blf) Add(value string) {
+	for _, f := range bf.Fs {
+		bf.S.Set(f.hash(value))
+	}
 }
 
-func (s *simpleHash) hash(value string) uint {
+// sh simpleHash
+type sh struct {
+	C uint // Cap
+	S uint // Seed
+}
+
+func (s *sh) hash(value string) uint {
 	var result uint = 0
 	for i := 0; i < len(value); i++ {
-		result = result*s.Seed + uint(value[i])
+		result = result*s.S + uint(value[i])
 	}
-	return (s.Cap - 1) & result
+	return (s.C - 1) & result
 }
