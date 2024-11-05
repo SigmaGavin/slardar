@@ -263,6 +263,8 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				return
 			}
 
+			log.Printf("nacos changed: %s", data)
+
 			err = ioutil.WriteFile(filename, []byte(data), 0644)
 			if err != nil {
 				log.Fatal("write config file error: " + err.Error())
