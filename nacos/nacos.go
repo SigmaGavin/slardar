@@ -127,6 +127,9 @@ func unmarshalStruct(fileName string, conf interface{}) error {
 	if err != nil {
 		return err
 	}
+
+	log.Printf("config file changed: %s", string(content))
+
 	firstField := confType.Field(0)
 	if firstField.Tag.Get("mapstructure") != "" {
 		return v.Unmarshal(conf)
