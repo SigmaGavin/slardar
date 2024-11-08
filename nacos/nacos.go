@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 
 	"github.com/pelletier/go-toml"
 
@@ -90,6 +91,7 @@ var (
 )
 
 var v *viper.Viper
+var mu sync.Mutex
 
 // 监听本地配置文件
 func watchLocalFile(fileName, configType, configSuffix string, conf interface{}) {
@@ -105,7 +107,9 @@ func watchLocalFile(fileName, configType, configSuffix string, conf interface{})
 	v.WatchConfig()
 	v.OnConfigChange(func(in fsnotify.Event) {
 		if conf != nil {
+			mu.Lock()
 			err := unmarshalStruct(filepath.Join(env.ConfPath, fileName+configSuffix), conf)
+			mu.Unlock()
 			if err != nil {
 				log.Fatal("viper unmarshall error: " + err.Error())
 			}
@@ -127,6 +131,7 @@ func unmarshalStruct(fileName string, conf interface{}) error {
 	if err != nil {
 		return err
 	}
+
 	firstField := confType.Field(0)
 	if firstField.Tag.Get("mapstructure") != "" {
 		return v.Unmarshal(conf)
@@ -263,9 +268,9 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				return
 			}
 
-			log.Printf("nacos changed: %s", data)
-
+			mu.Lock()
 			err = ioutil.WriteFile(filename, []byte(data), 0644)
+			mu.Unlock()
 			if err != nil {
 				log.Fatal("write config file error: " + err.Error())
 			}
