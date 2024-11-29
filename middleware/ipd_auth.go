@@ -30,12 +30,12 @@ var (
 func IPDAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ipdID := c.Request.Header.Get("X-IPD-ID")
-		if ipdID == "" {
+		uName := ctxkit.GetAccessUName(c.Request.Context())
+		if ipdID == "" || uName == "" {
 			c.Next()
 			return
 		}
 		endPoint := Scheme + "://" + SCMap[env.ServiceMode]
-		uName := ctxkit.GetAccessUName(c.Request.Context())
 		bodyParams := map[string]string{
 			"username":   uName,
 			"project_no": ipdID,
