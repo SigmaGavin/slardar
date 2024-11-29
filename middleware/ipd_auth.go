@@ -9,6 +9,7 @@ import (
 	"github.com/go-resty/resty/v2"
 	"gitlab.hobot.cc/aidi/slardar/ctxkit"
 	"gitlab.hobot.cc/aidi/slardar/env"
+	"gitlab.hobot.cc/aidi/slardar/log"
 )
 
 type IPDUIDCheckResult struct {
@@ -40,10 +41,14 @@ func IPDAuth() gin.HandlerFunc {
 			"username":   uName,
 			"project_no": ipdID,
 		}
+		log.Get(c.Request.Context()).
+			Debugf("[ipdauth]check ipd auth, ipdID: %s, uName: %s, endPoint: %s", ipdID, uName, endPoint)
 		response, err := Client.R().
 			SetHeader("Authorization", "Bearer "+ctxkit.GetToken(c.Request.Context())).
 			SetHeader("Content-Type", "application/json").
 			SetBody(bodyParams).Post(endPoint + UIDIPDCheckURL)
+		log.Get(c.Request.Context()).
+			Debugf("[ipdauth]check ipd auth response: %s, err: %v", response.String(), err)
 		if err != nil || response.StatusCode() != 200 {
 			c.Next()
 			return
@@ -54,6 +59,8 @@ func IPDAuth() gin.HandlerFunc {
 			c.Next()
 			return
 		}
+		log.Get(c.Request.Context()).
+			Debugf("[ipdauth]check ipd auth result: %v", result)
 		if !result.Data.Result {
 			c.AbortWithStatusJSON(http.StatusForbidden, "no permission to access this project")
 			return
