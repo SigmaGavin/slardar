@@ -269,11 +269,17 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 			}
 
 			mu.Lock()
-			err = ioutil.WriteFile(filename, []byte(data), 0644)
-			mu.Unlock()
+			// rename保证原子性配置文件更改
+			tmpFilename := filename + ".tmp"
+			err = ioutil.WriteFile(tmpFilename, []byte(data), 0644)
 			if err != nil {
 				log.Fatal("write config file error: " + err.Error())
 			}
+			err = os.Rename(tmpFilename, filename)
+			if err != nil {
+				log.Fatal("rename config file error: " + err.Error())
+			}
+			mu.Unlock()
 		},
 	})
 	if err != nil {
