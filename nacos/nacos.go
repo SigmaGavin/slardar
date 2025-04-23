@@ -113,6 +113,7 @@ func watchLocalFile(fileName, configType, configSuffix string, conf interface{})
 			if err != nil {
 				log.Fatal("viper unmarshall error: " + err.Error())
 			}
+			log.Printf("new conf: %#+v.", conf)
 		}
 	})
 }
@@ -277,7 +278,7 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				return
 			}
 
-			log.Print("nacos changes: %s.", data)
+			log.Printf("nacos changes: %s.", data)
 
 			mu.Lock()
 			// rename保证原子性配置文件更改
