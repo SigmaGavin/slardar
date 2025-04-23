@@ -19,7 +19,7 @@ import (
 
 	"github.com/pelletier/go-toml"
 
-	"gopkg.in/yaml.v2"
+	"gopkg.in/yaml.v3"
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/nacos-group/nacos-sdk-go/clients"
@@ -113,6 +113,7 @@ func watchLocalFile(fileName, configType, configSuffix string, conf interface{})
 			if err != nil {
 				log.Fatal("viper unmarshall error: " + err.Error())
 			}
+			log.Printf("new conf: %#+v.", conf)
 		}
 	})
 }
@@ -123,26 +124,31 @@ func unmarshalStruct(fileName string, conf interface{}) error {
 		return nil
 	}
 
-	// clear value in conf
-	valueEle := reflect.ValueOf(conf).Elem()
-	valueEle.Set(reflect.Zero(valueEle.Type()))
-
 	content, err := ioutil.ReadFile(fileName)
 	if err != nil {
 		return err
 	}
 
+	tmp := reflect.New(reflect.TypeOf(conf).Elem()).Interface()
+
 	firstField := confType.Field(0)
 	if firstField.Tag.Get("mapstructure") != "" {
-		return v.Unmarshal(conf)
+		err = v.Unmarshal(tmp)
 	} else if firstField.Tag.Get("yaml") != "" {
-		return yaml.Unmarshal(content, conf)
+		err = yaml.Unmarshal(content, tmp)
 	} else if firstField.Tag.Get("json") != "" {
-		return json.Unmarshal(content, conf)
+		err = json.Unmarshal(content, tmp)
 	} else if firstField.Tag.Get("toml") != "" {
-		return toml.Unmarshal(content, conf)
+		err = toml.Unmarshal(content, tmp)
+	} else {
+		errors.New("not supported struct tag")
 	}
-	return errors.New("not supported struct tag")
+	if err != nil {
+		return err
+	}
+
+	reflect.ValueOf(conf).Elem().Set(reflect.ValueOf(tmp).Elem())
+	return nil
 }
 
 func FetchConfig(namespace, group, dataID string) (cli config_client.IConfigClient, content string, err error) {
@@ -268,12 +274,20 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				return
 			}
 
+			log.Printf("nacos changes: %s.", data)
+
 			mu.Lock()
-			err = ioutil.WriteFile(filename, []byte(data), 0644)
-			mu.Unlock()
+			// rename保证原子性配置文件更改
+			tmpFilename := filename + ".tmp"
+			err = ioutil.WriteFile(tmpFilename, []byte(data), 0644)
 			if err != nil {
 				log.Fatal("write config file error: " + err.Error())
 			}
+			err = os.Rename(tmpFilename, filename)
+			if err != nil {
+				log.Fatal("rename config file error: " + err.Error())
+			}
+			mu.Unlock()
 		},
 	})
 	if err != nil {
