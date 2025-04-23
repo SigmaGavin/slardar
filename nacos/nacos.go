@@ -268,6 +268,8 @@ func Init(namespace, group, dataID string, fileName string, conf interface{}) {
 				return
 			}
 
+			log.Print("nacos changes: %s.", data)
+
 			mu.Lock()
 			// rename保证原子性配置文件更改
 			tmpFilename := filename + ".tmp"
