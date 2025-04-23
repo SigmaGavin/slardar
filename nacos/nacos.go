@@ -132,17 +132,26 @@ func unmarshalStruct(fileName string, conf interface{}) error {
 		return err
 	}
 
+	tmp := reflect.New(reflect.TypeOf(conf).Elem()).Interface()
+
 	firstField := confType.Field(0)
 	if firstField.Tag.Get("mapstructure") != "" {
-		return v.Unmarshal(conf)
+		err = v.Unmarshal(tmp)
 	} else if firstField.Tag.Get("yaml") != "" {
-		return yaml.Unmarshal(content, conf)
+		err = yaml.Unmarshal(content, tmp)
 	} else if firstField.Tag.Get("json") != "" {
-		return json.Unmarshal(content, conf)
+		err = json.Unmarshal(content, tmp)
 	} else if firstField.Tag.Get("toml") != "" {
-		return toml.Unmarshal(content, conf)
+		err = toml.Unmarshal(content, tmp)
+	} else {
+		errors.New("not supported struct tag")
 	}
-	return errors.New("not supported struct tag")
+	if err != nil {
+		return err
+	}
+
+	reflect.ValueOf(conf).Elem().Set(reflect.ValueOf(tmp).Elem())
+	return nil
 }
 
 func FetchConfig(namespace, group, dataID string) (cli config_client.IConfigClient, content string, err error) {
