@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"gitlab.hobot.cc/aidi/slardar/ctxkit"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/ctxkit"
 )
 
 func TestIPDAuth(t *testing.T) {

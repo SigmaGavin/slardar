@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	"github.com/prometheus/client_golang/prometheus"
-	"gitlab.hobot.cc/aidi/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
 )
 
 var defBuckets = []float64{.005, .01, .025, .05, .1, .25, .5, 1}

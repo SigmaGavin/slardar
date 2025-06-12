@@ -27,7 +27,7 @@ import (
 	"github.com/nacos-group/nacos-sdk-go/common/constant"
 	"github.com/nacos-group/nacos-sdk-go/vo"
 	"github.com/spf13/viper"
-	"gitlab.hobot.cc/aidi/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
 )
 
 const (

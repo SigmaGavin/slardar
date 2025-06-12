@@ -12,7 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus"
 
-	"gitlab.hobot.cc/aidi/slardar/pkg/gmetrics"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/pkg/gmetrics"
 )
 
 const (

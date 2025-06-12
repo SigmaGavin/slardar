@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"gitlab.hobot.cc/aidi/slardar/codecx"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/codecx"
 
 	"github.com/go-resty/resty/v2"
 	"github.com/pkg/errors"

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"gitlab.hobot.cc/aidi/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
 
 	"github.com/gin-gonic/gin"
 )

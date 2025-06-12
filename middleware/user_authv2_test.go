@@ -8,10 +8,10 @@ import (
 	"os"
 	"testing"
 
-	"gitlab.hobot.cc/aidi/slardar/env"
-	"gitlab.hobot.cc/aidi/slardar/log"
-	"gitlab.hobot.cc/aidi/slardar/nacos"
-	"gitlab.hobot.cc/aidi/slardar/secret"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/secret"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"

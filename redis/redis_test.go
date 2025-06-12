@@ -11,9 +11,9 @@ import (
 	"github.com/gomodule/redigo/redis"
 	"github.com/rafaeljusto/redigomock"
 	"github.com/stretchr/testify/assert"
-	"gitlab.hobot.cc/aidi/slardar/env"
-	"gitlab.hobot.cc/aidi/slardar/log"
-	"gitlab.hobot.cc/aidi/slardar/nacos"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
 )
 
 var (
@@ -92,7 +92,7 @@ func TestClient_MSet(t *testing.T) {
 
 	v, err := cli.MGet(ctx, []string{setKey})
 	assert.Nil(t, err)
-	assert.Equal(t, v, []string {
+	assert.Equal(t, v, []string{
 		setValue,
 	})
 }

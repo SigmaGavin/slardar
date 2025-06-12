@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/urfave/cli"
-	"gitlab.hobot.cc/aidi/slardar/cmd/aidi-gin/internal/base"
-	"gitlab.hobot.cc/aidi/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal/base"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
 )
 
 //go:embed layout

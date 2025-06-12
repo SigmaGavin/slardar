@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"gitlab.hobot.cc/aidi/slardar/env"
-	"gitlab.hobot.cc/aidi/slardar/log"
-	"gitlab.hobot.cc/aidi/slardar/nacos"
-	"gitlab.hobot.cc/aidi/slardar/redis"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/redis"
 
 	"github.com/stretchr/testify/assert"
 )

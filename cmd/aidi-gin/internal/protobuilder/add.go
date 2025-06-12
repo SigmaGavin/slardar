@@ -11,7 +11,7 @@ import (
 	"text/template"
 
 	"github.com/urfave/cli"
-	"gitlab.hobot.cc/aidi/slardar/cmd/aidi-gin/internal/base"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal/base"
 )
 
 //go:embed default.proto.tpl
