@@ -1,4 +1,4 @@
-module gitlab.hobot.cc/aidi/slardar
+module gitlab.carizon.work/software/see/infra/hermes/slardar
 
 go 1.16
 
