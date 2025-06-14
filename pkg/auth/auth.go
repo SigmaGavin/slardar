@@ -12,8 +12,8 @@ import (
 	"github.com/go-resty/resty/v2"
 	"github.com/opentracing/opentracing-go"
 	"github.com/pkg/errors"
-	"gitlab.hobot.cc/aidi/slardar/ctxkit"
-	"gitlab.hobot.cc/aidi/slardar/middleware"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/ctxkit"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/middleware"
 )
 
 var (

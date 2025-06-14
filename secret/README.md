@@ -17,7 +17,7 @@
 ```go
 // 程序启动时
 import (
-    "gitlab.hobot.cc/aidi/slardar/secret"
+    "gitlab.carizon.work/software/see/infra/hermes/slardar/secret"
 )
 
 // 这里的key请找DBA进行分配，申请流程参见 https://horizonrobotics.feishu.cn/wiki/wikcnmasLIzcnLUDttV9Tt8DqEc#Fug8dU00Mo4u2IxqbvwcEd2rnbb

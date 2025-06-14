@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"gitlab.hobot.cc/aidi/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
 
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus"

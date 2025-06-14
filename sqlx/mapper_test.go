@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"gitlab.hobot.cc/aidi/slardar/env"
-	"gitlab.hobot.cc/aidi/slardar/log"
-	"gitlab.hobot.cc/aidi/slardar/nacos"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/jmoiron/sqlx/reflectx"
@@ -972,7 +972,8 @@ func TestEmbeddedMaps(t *testing.T) {
 
 // TestAlias
 // this test actually tests for a bug in database/sql:
-//   https://github.com/golang/go/issues/13905
+//
+//	https://github.com/golang/go/issues/13905
 func TestAlias(t *testing.T) {
 	if os.Getenv("TEST_MARIADB") != "1" {
 		t.Skip()

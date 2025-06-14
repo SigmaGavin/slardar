@@ -3,7 +3,6 @@ Package log 提供AIDI PDT后端服务统一的日志接入
 
 根据服务的运行环境自动设置日志级别
 自动添加必要的日志字段
-
 */
 package log
 
@@ -12,11 +11,11 @@ import (
 	"log"
 	"sync"
 
-	"gitlab.hobot.cc/aidi/slardar/ctxkit"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/ctxkit"
 
 	"github.com/petermattis/goid"
 	"github.com/sirupsen/logrus"
-	"gitlab.hobot.cc/aidi/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
 )
 
 // Entry 单个日志实例

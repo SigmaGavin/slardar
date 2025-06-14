@@ -2,7 +2,6 @@
 Package middleware 提供AIDI PDT后端服务请求中间件功能，包括链路追踪，支持gin和beego框架
 
 链路追踪功能包括在收到HTTP请求时自动获取或者初始化TraceID并写入到context中，发起HTTP请求时自动将TraceID信息写入到HTTP中
-
 */
 package middleware
 
@@ -19,8 +18,8 @@ import (
 	"github.com/opentracing/opentracing-go/ext"
 	"github.com/uber/jaeger-client-go"
 	"github.com/uber/jaeger-client-go/zipkin"
-	"gitlab.hobot.cc/aidi/slardar/ctxkit"
-	"gitlab.hobot.cc/aidi/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/ctxkit"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
 )
 
 const StartedSpanOPName = "StartHTTPRequest"

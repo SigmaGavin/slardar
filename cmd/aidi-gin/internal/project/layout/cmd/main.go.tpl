@@ -13,7 +13,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-kratos/swagger-api/openapiv2"
-	"gitlab.hobot.cc/aidi/slardar/pkg/configer"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/pkg/configer"
 )
 
 var confPath = flag.String("c", "conf/config.yaml", "config path")

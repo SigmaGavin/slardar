@@ -10,7 +10,7 @@
 
 ## 使用
 
-`go install gitlab.hobot.cc/aidi/slardar/cmd/aidi-gin@latest`
+`go install gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin@latest`
 
 可执行的aidi-gin 在 `$HOME/go/bin`中，请将此添加到PATH中
 

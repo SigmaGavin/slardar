@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.hobot.cc/aidi/slardar/env"
-	"gitlab.hobot.cc/aidi/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
 )
 
 type Conf struct {

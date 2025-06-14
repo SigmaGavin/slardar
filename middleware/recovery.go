@@ -15,8 +15,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"gitlab.hobot.cc/aidi/slardar/env"
-	"gitlab.hobot.cc/aidi/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
 )
 
 var (

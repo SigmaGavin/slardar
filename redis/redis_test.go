@@ -11,9 +11,9 @@ import (
 	"github.com/gomodule/redigo/redis"
 	"github.com/rafaeljusto/redigomock"
 	"github.com/stretchr/testify/assert"
-	"gitlab.hobot.cc/aidi/slardar/env"
-	"gitlab.hobot.cc/aidi/slardar/log"
-	"gitlab.hobot.cc/aidi/slardar/nacos"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
 )
 
 var (

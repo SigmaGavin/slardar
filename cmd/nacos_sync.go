@@ -9,11 +9,11 @@ import (
 	"github.com/nacos-group/nacos-sdk-go/clients"
 	"github.com/nacos-group/nacos-sdk-go/common/constant"
 	"github.com/nacos-group/nacos-sdk-go/vo"
-	"gitlab.hobot.cc/aidi/slardar/env"
-	"gitlab.hobot.cc/aidi/slardar/nacos"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
 
 	"github.com/spf13/cobra"
-	"gitlab.hobot.cc/aidi/slardar/log"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
 )
 
 var user string

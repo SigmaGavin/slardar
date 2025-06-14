@@ -2,7 +2,6 @@
 Package nacos 提供AIDI PDT后端服务的统一配置
 
 包括从nacos配置中心拉取服务配置、服务配置变更后的自动更新
-
 */
 package nacos
 
@@ -26,7 +25,7 @@ import (
 	"github.com/nacos-group/nacos-sdk-go/common/constant"
 	"github.com/nacos-group/nacos-sdk-go/vo"
 	"github.com/spf13/viper"
-	"gitlab.hobot.cc/aidi/slardar/env"
+	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
 )
 
 const (
