@@ -12,7 +12,7 @@
 
 ### 使用方式
 ```golang
-import "gitlab.carizon.work/software/see/infra/hermes/slardar/pkg/xsync"
+import "github.com/SigmaGavin/slardar/pkg/xsync"
 
 
 // 经典场景，每日签到，一个用户只能签一次，签到会送积分和发券和累计

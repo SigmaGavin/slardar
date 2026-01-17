@@ -9,12 +9,12 @@ import (
 
 	"github.com/spf13/viper"
 
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
+	"github.com/SigmaGavin/slardar/nacos"
 
 	"github.com/nacos-group/nacos-sdk-go/clients"
 	"github.com/nacos-group/nacos-sdk-go/common/constant"
 	"github.com/nacos-group/nacos-sdk-go/vo"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"github.com/SigmaGavin/slardar/env"
 )
 
 var once sync.Once

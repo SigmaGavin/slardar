@@ -23,9 +23,9 @@
 ```go
 // 程序启动时
 import (
-    "gitlab.carizon.work/software/see/infra/hermes/slardar/env"
-    "gitlab.carizon.work/software/see/infra/hermes/slardar/log"
-    "gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
+    "github.com/SigmaGavin/slardar/env"
+    "github.com/SigmaGavin/slardar/log"
+    "github.com/SigmaGavin/slardar/nacos"
 )
 
 // 注意，需要先配置环境变量

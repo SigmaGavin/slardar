@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"github.com/SigmaGavin/slardar/env"
+	"github.com/SigmaGavin/slardar/log"
 )
 
 func init() {

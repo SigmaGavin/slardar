@@ -45,7 +45,7 @@ WithBloomFilter：自定义统计uv的BloomFilter，默认内存版，多实例�
 中间件使用见 example 内
 
 ```go
-import  "gitlab.carizon.work/software/see/infra/hermes/slardar/pkg/gmetrics"
+import  "github.com/SigmaGavin/slardar/pkg/gmetrics"
 
 ......
 got, err := gmetrics.NewMonitor("nameSpace", nil) // 初始化metrics

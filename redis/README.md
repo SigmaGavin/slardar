@@ -25,7 +25,7 @@
 
     redis使用
     ```golang
-    import "gitlab.carizon.work/software/see/infra/hermes/slardar/redis"
+    import "github.com/SigmaGavin/slardar/redis"
 
     ctx := context.TODO()
     key := ""
@@ -47,7 +47,7 @@
 
    redis使用
     ```golang
-    import "gitlab.carizon.work/software/see/infra/hermes/slardar/redis"
+    import "github.com/SigmaGavin/slardar/redis"
 
     ctx := context.TODO()
     key := ""

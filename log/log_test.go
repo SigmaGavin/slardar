@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"github.com/SigmaGavin/slardar/env"
 )
 
 /*

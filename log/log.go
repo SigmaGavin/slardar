@@ -11,11 +11,11 @@ import (
 	"log"
 	"sync"
 
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/ctxkit"
+	"github.com/SigmaGavin/slardar/ctxkit"
 
 	"github.com/petermattis/goid"
 	"github.com/sirupsen/logrus"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"github.com/SigmaGavin/slardar/env"
 )
 
 // Entry 单个日志实例

@@ -12,9 +12,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-resty/resty/v2"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/ctxkit"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"github.com/SigmaGavin/slardar/ctxkit"
+	"github.com/SigmaGavin/slardar/env"
+	"github.com/SigmaGavin/slardar/log"
 )
 
 const (

@@ -6,9 +6,9 @@ import (
 	"os"
 
 	"github.com/gin-gonic/gin"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/middleware"
+	"github.com/SigmaGavin/slardar/env"
+	"github.com/SigmaGavin/slardar/log"
+	"github.com/SigmaGavin/slardar/middleware"
 )
 
 /*

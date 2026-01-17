@@ -1,4 +1,4 @@
-module gitlab.carizon.work/software/see/infra/hermes/slardar
+module github.com/SigmaGavin/slardar
 
 go 1.16
 

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
+	"github.com/SigmaGavin/slardar/env"
+	"github.com/SigmaGavin/slardar/log"
+	"github.com/SigmaGavin/slardar/nacos"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/jmoiron/sqlx/reflectx"

@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"github.com/SigmaGavin/slardar/env"
 )
 
 func TestMain(m *testing.M) {

@@ -10,8 +10,8 @@ import (
 	"github.com/gomodule/redigo/redis"
 	opentracing "github.com/opentracing/opentracing-go"
 	"github.com/opentracing/opentracing-go/ext"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
+	"github.com/SigmaGavin/slardar/log"
+	"github.com/SigmaGavin/slardar/nacos"
 	"golang.org/x/sync/singleflight"
 )
 

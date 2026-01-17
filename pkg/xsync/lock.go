@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"time"
 
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/redis"
+	"github.com/SigmaGavin/slardar/log"
+	"github.com/SigmaGavin/slardar/redis"
 
 	"github.com/pkg/errors"
 )
 
 // Quick Start
-// import "gitlab.carizon.work/software/see/infra/hermes/slardar/pkg/xsync"
+// import "github.com/SigmaGavin/slardar/pkg/xsync"
 //
 // async := xsync.New(需要锁定的键值)
 // // async.SetExp(锁超时时间,单位为秒，默认1s)
@@ -42,7 +42,7 @@ type Async struct {
 	exp           int32         // 锁的超时时间(秒)
 	retryCnt      int32         // 未获得锁的重试次数 // 注意业务接口总超时时间
 	retryInterval time.Duration // 未获得锁的重试间隔(毫秒) // 注意业务接口总超时时间
-	name          string        // redis集群， 参考gitlab.carizon.work/software/see/infra/hermes/slardar/redis的使用方式
+	name          string        // redis集群， 参考github.com/SigmaGavin/slardar/redis的使用方式
 }
 
 // New 构建一个 Asyc 对象

@@ -8,8 +8,8 @@ import (
 	"github.com/ngrok/sqlmw"
 	"github.com/opentracing/opentracing-go"
 	"github.com/opentracing/opentracing-go/ext"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"github.com/SigmaGavin/slardar/env"
+	"github.com/SigmaGavin/slardar/log"
 )
 
 // observer 拦截器：观察所有sql执行情况

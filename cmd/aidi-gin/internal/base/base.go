@@ -11,8 +11,8 @@ import (
 
 	"github.com/sirupsen/logrus"
 	"github.com/urfave/cli"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"github.com/SigmaGavin/slardar/cmd/aidi-gin/internal"
+	"github.com/SigmaGavin/slardar/log"
 	"golang.org/x/mod/modfile"
 )
 

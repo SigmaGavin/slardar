@@ -13,7 +13,7 @@ import (
 	"github.com/jmoiron/sqlx/reflectx"
 	"github.com/ngrok/sqlmw"
 	"github.com/prometheus/client_golang/prometheus"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/nacos"
+	"github.com/SigmaGavin/slardar/nacos"
 	"golang.org/x/sync/singleflight"
 )
 

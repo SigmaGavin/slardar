@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	"github.com/urfave/cli"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal/base"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/log"
+	"github.com/SigmaGavin/slardar/cmd/aidi-gin/internal/base"
+	"github.com/SigmaGavin/slardar/log"
 )
 
 func GenApi(c *cli.Context) (err error) {

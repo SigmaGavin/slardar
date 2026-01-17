@@ -18,8 +18,8 @@ import (
 	"github.com/opentracing/opentracing-go/ext"
 	"github.com/uber/jaeger-client-go"
 	"github.com/uber/jaeger-client-go/zipkin"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/ctxkit"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/env"
+	"github.com/SigmaGavin/slardar/ctxkit"
+	"github.com/SigmaGavin/slardar/env"
 )
 
 const StartedSpanOPName = "StartHTTPRequest"

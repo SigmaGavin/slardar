@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/pkg/coordinate"
+	"github.com/SigmaGavin/slardar/pkg/coordinate"
 )
 
 func main() {

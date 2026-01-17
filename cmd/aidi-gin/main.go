@@ -4,11 +4,11 @@ import (
 	"os"
 
 	"github.com/urfave/cli"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal/base"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal/project"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal/protobuilder"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal/upgrade"
+	"github.com/SigmaGavin/slardar/cmd/aidi-gin/internal"
+	"github.com/SigmaGavin/slardar/cmd/aidi-gin/internal/base"
+	"github.com/SigmaGavin/slardar/cmd/aidi-gin/internal/project"
+	"github.com/SigmaGavin/slardar/cmd/aidi-gin/internal/protobuilder"
+	"github.com/SigmaGavin/slardar/cmd/aidi-gin/internal/upgrade"
 )
 
 var commands = []cli.Command{

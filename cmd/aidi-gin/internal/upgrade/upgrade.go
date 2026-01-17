@@ -2,7 +2,7 @@ package upgrade
 
 import (
 	"github.com/urfave/cli"
-	"gitlab.carizon.work/software/see/infra/hermes/slardar/cmd/aidi-gin/internal/base"
+	"github.com/SigmaGavin/slardar/cmd/aidi-gin/internal/base"
 )
 
 func Upgrade(c *cli.Context) error {
